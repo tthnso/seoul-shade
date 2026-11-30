@@ -1,0 +1,383 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#efeadf">
+  <meta name="description" content="서울의 무더위쉼터는 필요한 곳에 있을까요? 햇빛과 그늘을 따라 시설의 개수와 이용 조건, 지역별 차이를 살펴보는 인터랙티브 저널리즘 기사입니다.">
+  <title>도시의 그늘</title>
+  <link rel="stylesheet" href="style.css">
+  <script defer src="script.js"></script>
+</head>
+<body>
+  <a class="skip-link" href="#toll">본문으로 건너뛰기</a>
+  <div class="world-stage" id="world-stage" aria-hidden="true">
+    <img id="world-approach" class="world-approach" src="assets/hero-ground-v2.jpg" width="1536" height="1024" alt="" fetchpriority="high">
+    <div class="world-master"><img id="world-master-photo" class="world-picture" src="assets/courtyard-wall-v2.jpg" width="1536" height="1024" alt="" decoding="async"></div>
+    <div class="world-home"><img class="world-home-photo" src="assets/old-air-conditioner.jpg" width="1536" height="1024" alt="" decoding="async"></div>
+    <div class="world-shadow soft-edge"><img class="world-picture" src="assets/courtyard-wall-v2.jpg" width="1536" height="1024" alt=""><img class="world-home-photo" src="assets/old-air-conditioner.jpg" width="1536" height="1024" alt=""></div>
+    <div class="world-shadow"><img class="world-picture" src="assets/courtyard-wall-v2.jpg" width="1536" height="1024" alt=""><img class="world-home-photo" src="assets/old-air-conditioner.jpg" width="1536" height="1024" alt=""></div>
+    <img class="world-hand" src="assets/hand.jpg" width="1536" height="1024" alt="" decoding="async"><div class="world-hand-shade"></div>
+    <img class="world-access" src="assets/facility-silhouette.jpg" width="1536" height="1024" alt="" decoding="async">
+    <div class="world-access-shade"></div>
+  </div>
+  <header class="topbar" aria-label="기사 탐색">
+    <a class="wordmark" href="#opening" aria-label="도시의 그늘 처음으로">도시의 <span>그늘</span></a>
+    <div class="topbar-actions">
+      <button class="quiet-button toc-toggle" id="toc-toggle" type="button" aria-expanded="false" aria-controls="toc-panel">목차 <span aria-hidden="true">＋</span></button>
+    </div>
+    <div class="reading-progress" aria-hidden="true"><span id="reading-progress"></span></div>
+  </header>
+  <nav class="toc-panel" id="toc-panel" aria-label="기사 목차" hidden>
+    <p class="eyebrow">이야기 따라가기</p>
+    <a href="#opening"><span>01</span> 더위 속으로</a>
+    <a href="#calendar"><span>02</span> 달력에 남은 폭염</a>
+    <a href="#people"><span>03</span> 더위가 닿는 사람</a>
+    <a href="#shelter-map"><span>04</span> 지도에 등록된 그늘</a>
+    <a href="#distribution"><span>05</span> 필요한 곳에 있을까</a>
+    <a href="#finance"><span>06</span> 지역의 재정 여건</a>
+    <a href="#weekend"><span>07</span> 주말의 공백</a>
+    <a href="#ending"><span>08</span> 남는 질문</a>
+  </nav>
+
+  <main id="story">
+    <section class="hero" id="opening" data-scene="opening" aria-label="덥다고만 할 일이 아닙니다">
+      <div class="hero-sticky">
+        <div class="hero-shade" aria-hidden="true"></div>
+        <div class="hero-copy">
+          <h1 class="hero-title">덥다고만<br>할 일이 아닙니다.</h1>
+          <p class="hero-deck"><span class="hero-context">모두가 힘든 여름철, 실외에 나가기만 해도 견디기 힘든 무더위.<br>더위는 모든 곳에 내리쬡니다.</span><br><br><span class="hero-turn">그런데</span><br><span class="hero-question">과연 그늘도 필요한 곳에 모두 닿고 있을까요?</span></p>
+        </div>
+        <div class="hero-ground-plane" aria-hidden="true"><div class="hero-shadow">덥다고만<br>할 일이 아닙니다.</div></div>
+        <p class="scroll-cue"><span>천천히 스크롤해보세요</span><span aria-hidden="true">↓</span></p>
+      </div>
+    </section>
+
+    <section class="wall-section toll-section" id="toll" data-scene="toll">
+      <div class="section-inner narrow narrative">
+        <p class="copy">2026년 서울에서 발생한 온열질환자는</p>
+        <p class="big-number stat"><span class="number">477</span><span class="unit">명</span></p>
+        <div id="patient-pictograms" class="patient-pictograms" aria-hidden="true"></div>
+        <p class="lede next-question">그렇다면<br>올해 여름, 폭염은 며칠이나 이어졌을까요?</p>
+      </div>
+    </section>
+
+    <section class="wall-section calendar-section" id="calendar" data-scene="calendar">
+      <div class="section-inner">
+        <div class="calendar-stage">
+          <div class="narrative" id="calendar-narrative">
+            <h2 class="section-title">올해의 여름 달력.</h2>
+            <p class="lede">33℃ 이상의 폭염이 찾아온 날마다 붉게 칠해봅니다.</p>
+          </div>
+          <div class="chart-host calendar-host" id="calendar-chart" data-chart="calendar" aria-label="폭염 날짜를 표시하는 달력"></div>
+          <div class="calendar-total" id="calendar-total">
+            <p class="copy">2026년 서울의 총 폭염일수</p>
+            <p class="big-number stat"><span class="number">15</span><span class="unit">일</span></p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="wall-section heat-section" id="heat" data-scene="heatline">
+      <div class="section-inner">
+        <div class="narrative">
+          <p class="eyebrow">02 · 기온과 환자 발생</p>
+          <h2 class="section-title">더위가 오른 날,<br>어떤 일이 있었을까요?</h2>
+          <p class="lede">같은 날짜 위에 기온과 온열질환자 수를 놓아보았습니다.</p>
+        </div>
+        <div class="chart-host" data-chart="heatline" aria-label="일별 기온과 온열질환자 수 비교 그래프"></div>
+        <p class="copy chart-followup">기온선에 이어 환자 수를 확인해보세요. 날짜를 선택하면 두 값을 함께 읽을 수 있습니다.</p>
+      </div>
+    </section>
+
+    <section class="wall-section people-section" id="people" data-scene="donuts">
+      <div class="section-inner">
+        <div class="narrative">
+          <p class="eyebrow">03 · 전국 더위가 닿는 사람과 장소</p>
+          <h2 class="section-title">폭염은 모두에게<br>같은 모습으로 닿지 않습니다.</h2>
+          <p class="lede">전국 온열질환자의 연령과 증상 발생 장소를 살펴봅니다.</p>
+        </div>
+        <div class="chart-host donut-host" data-chart="donuts" aria-label="연령과 발생 장소를 나누어 보여주는 도넛 차트"></div>
+        <div class="two-copy">
+          <p class="copy">전국 온열질환자 가운데<br><strong>34.9%는 65세 이상</strong>이었습니다.</p>
+          <p class="copy">발생 장소는 집 <strong>8.7%</strong>,<br>길가 <strong>12.0%</strong>였습니다.</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="photo-section body-section" id="body" data-scene="body">
+      <img class="photo-backdrop" src="assets/hand.jpg" width="1536" height="1024" alt="뒤에서 본 머리 일부와 햇빛을 가리는 손." loading="lazy" decoding="async">
+      <div class="photo-overlay" aria-hidden="true"></div>
+      <div class="photo-copy">
+        <h2 class="section-title">같은 햇빛도,<br>약자에게 더 가혹한 것이 현실입니다.</h2>
+      </div>
+    </section>
+
+    <section class="photo-section housing-section" id="housing" data-scene="housing">
+      <img class="photo-backdrop" src="assets/old-air-conditioner.jpg" width="1536" height="1024" alt="낡은 주택의 오래된 에어컨과 벽면." loading="lazy" decoding="async">
+      <div class="photo-overlay" aria-hidden="true"></div>
+      <div class="photo-copy">
+        <p class="eyebrow">집이라고 폭염을 피할 수 있을까요?</p>
+        <h2 class="section-title">문을 닫아도<br>더위는 남습니다.</h2>
+        <p class="copy">혼자 지내는 상황, 전기요금 부담,<br>냉방기기를 두기 어려운 주거 여건.</p>
+        <p class="copy">더위를 피하기 어렵게 하는 조건이<br>겹칩니다.</p>
+        <p class="copy target-definition">이 글에서는 <strong>기초생활수급 독거노인</strong>을<br>주요 대상으로 살펴봅니다.<br><span class="caption">이후 차트에서는 ‘대상 인구’라고 부릅니다.</span></p>
+      </div>
+    </section>
+
+    <section class="shade-section" id="shelter" data-scene="shelter">
+      <div class="shade-cut" aria-hidden="true"></div>
+      <div class="section-inner narrow narrative">
+        <p class="eyebrow">처음 만나는 그늘</p>
+        <h2 class="section-title">햇빛을 잠시 피할 곳이 있습니다.</h2>
+        <p class="lede">이들의 희망이 되는<br><strong>무더위쉼터</strong>입니다.</p>
+        <div class="policy-copy">
+          <p class="copy">폭염 대응 정책으로 운영되어 온 무더위쉼터.<br>지자체는 지역 시설을 쉼터로 지정하고,<br>위치와 운영 정보를 안내합니다.</p>
+          <p class="copy">서울에서도 지도를 통해<br>쉼터의 위치와 운영 정보를 확인할 수 있습니다.</p>
+          <p class="caption">정책 시작 연도 확인 전. 연도별 참여 장소 증가 추이는 시계열 자료가 확보되면 연결합니다.</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="question-section wall-section" id="enough" data-scene="enough">
+      <div class="section-inner narrow narrative">
+        <p class="eyebrow">그런데</p>
+        <h2 class="section-title"><span class="twist-lead">이 쉼터들은,</span><strong class="twist-question">충분할까요?</strong></h2>
+      </div>
+    </section>
+
+    <section class="scrolly-group map-group" id="shelter-map" data-scene="map" data-group="map">
+      <div class="scrolly-layout">
+        <div class="chart-stage" data-chart="map" aria-label="서울 무더위쉼터 전체와 회원이용시설 제외 비교 지도"></div>
+        <div class="steps">
+          <article class="step" data-mode="all" data-step="10">
+            <p class="eyebrow">04 · 지도에 등록된 그늘</p>
+            <h2 class="section-title">서울 내에 무더위쉼터가 어떻게 분포하고 있는지 보겠습니다.</h2>
+            <p class="copy">2026년 서울에 등록된 무더위쉼터는</p>
+            <p class="step-number stat">4,092<span>곳</span></p>
+            <p class="copy">그런데</p>
+            <p class="copy">전체 시설에서 회원이용시설을 제외할 때<br>어떻게 달라지는지 살펴봅니다.</p>
+          </article>
+          <article class="step" data-mode="open" data-step="11">
+            <p class="eyebrow">회원만 이용할 수 있는 곳을 제외한다면</p>
+            <h2 class="section-title">같은 지도에서<br>남는 곳은</h2>
+            <p class="step-number stat">1,254<span>곳</span></p>
+            <p class="copy">회원이용시설을 제외한 <strong>‘실질쉼터’</strong>의 개수는<br>1,254곳만 남았습니다.</p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section class="question-section wall-section" id="need" data-scene="need">
+      <div class="section-inner narrow narrative">
+        <p class="eyebrow">개수에서 배치로</p>
+        <p class="copy">1,254곳.<br>여전히 많은 숫자처럼 느껴지나요?</p>
+        <p class="copy">그렇다면 질문을 바꿔봅시다.</p>
+        <h2 class="section-title">필요한 사람이 많은 곳에<br>충분할 만큼의 쉼터가<br>있을까요?</h2>
+      </div>
+    </section>
+
+    <section class="scrolly-group distribution-group" id="distribution" data-scene="scatter" data-group="scatter">
+      <div class="scrolly-layout">
+        <div class="chart-stage" data-chart="scatter" aria-label="행정동별 대상 인구와 쉼터 수의 네 가지 비교"></div>
+        <div class="steps">
+          <article class="step" id="distribution-total" data-mode="total" data-step="13">
+            <p class="eyebrow">05 · 전체 쉼터 / 절대 개수</p>
+            <p class="copy">가로축은 대상 인구,<br>세로축은 전체 쉼터 수입니다.</p>
+            <p class="copy">점 하나는 행정동 하나.<br>인구가 적은 동과 많은 동의 배치를 비교합니다.</p>
+          </article>
+          <article class="step" id="distribution-open" data-mode="open" data-step="14">
+            <p class="eyebrow">06 · 회원이용시설 제외 / 절대 개수</p>
+            <h2 class="section-title">같은 동에서,</h2>
+            <p class="copy">회원이용시설을 제외해보겠습니다.<br>같은 점들이 아래로 움직입니다.</p>
+            <p class="copy">전체 개수와 제외 후 개수의 차이를<br>같은 축 위에서 살펴보세요.</p>
+          </article>
+          <article class="step step--comparison" id="difference" data-mode="open" data-step="15">
+            <p class="eyebrow">상·하위 25%를 비교하면</p>
+            <h2 class="section-title">커지는 정도가<br>달랐습니다.</h2>
+            <p class="copy">대상 인구가 많은 집단과 적은 집단.<br>필요와 공급의 배수는 달랐습니다.</p>
+            <div class="chart-host multiples-host" data-chart="multiples" aria-label="대상 인구와 쉼터 상·하위 25퍼센트 집단 비교"></div>
+          </article>
+          <article class="step" id="distribution-rate-total" data-mode="rateTotal" data-step="16">
+            <p class="eyebrow">07 · 전체 쉼터 / 대상 인구 1천 명당</p>
+            <p class="copy">전체 쉼터 기준으로 돌아와,<br>대상 인구 <strong>1천 명당</strong> 개수를 비교합니다.</p>
+            <p class="copy">세로축의 단위가 바뀝니다.<br>선택한 동의 원래 인구와 개수도 함께 확인하세요.</p>
+          </article>
+          <article class="step" id="distribution-rate-open" data-mode="rateOpen" data-step="17">
+            <p class="eyebrow">08 · 회원이용시설 제외 / 대상 인구 1천 명당</p>
+            <p class="copy">인구당 공급을 비교한 상태에서<br>회원이용시설을 다시 제외합니다.</p>
+            <p class="copy">제외 후 <strong>0곳</strong>이 되는 동도<br>분명 존재합니다.</p>
+            <p class="caption">비율은 원래 인구와 함께 읽어야 합니다. 가로축 인구가 세로축 비율의 분모에도 사용됩니다.</p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section class="photo-section access-section" id="access" data-scene="access">
+      <img class="photo-backdrop" src="assets/facility-silhouette.jpg" width="1536" height="1024" alt="시설 문 앞에 잠시 멈춰 선 노인의 뒷모습 실루엣." loading="lazy" decoding="async">
+      <div class="photo-overlay" aria-hidden="true"></div>
+      <div class="photo-copy">
+        <h2 class="section-title">내리쬐는 무더위 속 한 줄기 그늘 앞에서도,<br>누군가는<br>멈춰 섭니다.</h2>
+        <p class="copy">시설이 있어도<br>무조건 이용할 수 있는 것이 아니기 때문입니다.</p>
+        <p class="copy">일부 회원이용시설에는<br>이용 대상이나 방식에 제약이 있을 수 있습니다.</p>
+        <p class="caption">이용 장벽 관련 사례는 확인된 기사와 출처를 연결할 예정입니다. 모든 시설의 상황을 뜻하지 않습니다.</p>
+      </div>
+    </section>
+
+    <section class="wall-section zero-section" id="zero" data-scene="zero">
+      <div class="section-inner">
+        <div class="narrative">
+          <p class="eyebrow">남는 곳이 0곳인 동</p>
+          <h2 class="section-title">전체 개수에<br>가려져 있던 공백.</h2>
+          <p class="lede">회원이용시설을 제외하면<br>동 내부 등록 쉼터가 0곳인 동이 있습니다.</p>
+        </div>
+        <ul class="zero-districts" aria-label="회원이용시설 제외 후 0곳인 동">
+          <li>화곡2동</li><li>발산1동</li><li>일원1동</li><li>송파2동</li>
+        </ul>
+        <div class="zero-cases">
+          <article class="zero-case">
+            <h3>일원1동</h3><p class="copy">대상 인구 <strong>652명</strong></p><p class="zero-value">0<span>곳</span></p><p class="caption">회원이용시설 제외 쉼터</p>
+          </article>
+          <article class="zero-case">
+            <h3>발산1동</h3><p class="copy">대상 인구 <strong>513명</strong></p><p class="zero-value"><span class="before-count">12</span><span class="count-arrow" aria-label="에서">→</span>0<span>곳</span></p><p class="caption">전체 쉼터 12곳 → 회원이용시설 제외 후 0곳</p>
+          </article>
+        </div>
+        <figure class="shadow-return"><img src="assets/shadow.jpg" width="1536" height="1024" alt="햇빛 아래 골목에 남은 노인의 그림자." loading="lazy" decoding="async"></figure>
+      </div>
+    </section>
+
+    <section class="editorial-note wall-section" id="limits" data-scene="limits">
+      <div class="section-inner narrow narrative">
+        <p class="eyebrow">여기까지 읽을 때</p>
+        <h2 class="section-title">개수만으로는<br>알 수 없는 것도<br>있습니다.</h2>
+        <p class="copy">전체 개수만으로 드러나지 않는<br>지역별 차이와 이용 조건의 공백이 있습니다.</p>
+        <p class="copy">다만 시설 수만으로 실제 수용능력까지<br>판단할 수는 없습니다.</p>
+        <p class="copy">수용인원, 운영 시간, 실제 이용 가능성,<br>주변 시설까지의 접근성도 함께 살펴야 합니다.</p>
+      </div>
+    </section>
+
+    <section class="question-section wall-section" id="finance-question" data-scene="finance-question">
+      <div class="section-inner narrow narrative">
+        <p class="eyebrow">동에서, 자치구로</p>
+        <h2 class="section-title">쉼터 수는<br>무엇과 관련이<br>있을까요?</h2>
+        <p class="lede">자치구의 재정 여건을 나타내는<br><strong>재정자립도</strong>와 비교해보겠습니다.</p>
+        <p class="caption">분석 단위가 행정동에서 자치구로 바뀝니다.</p>
+      </div>
+    </section>
+
+    <section class="scrolly-group finance-group" id="finance" data-scene="finance" data-group="finance">
+      <div class="scrolly-layout">
+        <div class="chart-stage" data-chart="finance" aria-label="자치구 재정자립도와 대상 인구당 쉼터 수 비교"></div>
+        <div class="steps">
+          <article class="step" data-mode="total" data-step="22">
+            <p class="eyebrow">09-A · 전체 쉼터 / 대상 인구 1천 명당</p>
+            <h2 class="section-title">재정 여건과<br>인구당 쉼터.</h2>
+            <p class="copy">가로축은 재정자립도,<br>세로축은 대상 인구 1천 명당 전체 쉼터 수입니다.</p>
+            <p class="copy">전체적인 분포와 함께<br>같은 방향으로 움직이지 않는 지역도 살펴봅니다.</p>
+          </article>
+          <article class="step" data-mode="open" data-step="23">
+            <p class="eyebrow">09-B · 회원이용시설 제외 / 대상 인구 1천 명당</p>
+            <h2 class="section-title">이용 조건을<br>함께 고려하면.</h2>
+            <p class="copy">같은 자치구에서 회원이용시설을 제외한<br>인구당 쉼터 수로 바꾸어봅니다.</p>
+            <p class="copy">관계의 방향뿐 아니라<br>예외 지역과 원래 인구도 함께 읽어야 합니다.</p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section class="wall-section quartiles-section" id="quartiles" data-scene="financeTable">
+      <div class="section-inner">
+        <div class="narrative">
+          <p class="eyebrow">네 집단의 원래 수치까지</p>
+          <h2 class="section-title">인구와 쉼터를<br>함께 놓아보았습니다.</h2>
+          <p class="lede">자치구를 재정자립도에 따라 네 집단으로 나누었습니다.</p>
+        </div>
+        <div class="chart-host table-host" data-chart="financeTable" aria-label="재정자립도 네 집단의 대상 인구와 쉼터 집계 표"></div>
+      </div>
+    </section>
+
+    <section class="wall-section finance-reading-section" id="finance-reading" data-scene="finance-reading">
+      <div class="section-inner narrow narrative">
+        <p class="eyebrow">중하위 집단과 상위 집단</p>
+        <h2 class="section-title">필요한 사람은 더 많지만,<br>남는 쉼터는.</h2>
+        <p class="copy">중하위 집단의 대상 인구는 <strong>42,521명</strong>,<br>상위 집단은 <strong>20,987명</strong>입니다.</p>
+        <p class="pull-quote">대상 인구는 약 <strong>2배</strong>.<br>실질쉼터는 <strong>288곳</strong>과 <strong>315곳</strong>.</p>
+        <p class="copy">전체 쉼터의 절대 개수가 재정자립도 순서대로<br>늘어나는 모습은 아닙니다.<br>인구당 공급으로 보면 다른 차이가 드러납니다.</p>
+        <p class="copy">이것이 재정자립도가 쉼터 배치를<br>결정했다는 뜻은 아닙니다.</p>
+        <p class="lede next-question">같은 자치구 안에서는 어떨까요?</p>
+      </div>
+    </section>
+
+    <section class="wall-section ward-section" id="wards" data-scene="ward">
+      <div class="section-inner">
+        <div class="narrative">
+          <p class="eyebrow">10 · 영등포구 안에서 다시 보기</p>
+          <h2 class="section-title">같은 구,<br>다른 두 동.</h2>
+          <p class="lede">여의동과 신길4동의 대상 인구와<br>회원이용시설 제외 쉼터를 비교합니다.</p>
+        </div>
+        <div class="chart-host ward-host" data-chart="ward" aria-label="여의동과 신길4동의 대상 인구, 쉼터 수, 인구당 비율 비교"></div>
+        <div class="ward-facts">
+          <p class="copy"><strong>여의동</strong><br>대상 인구 48명 · 실질쉼터 3곳<br>대상 인구 1천 명당 62.50개</p>
+          <p class="copy"><strong>신길4동</strong><br>대상 인구 368명 · 실질쉼터 2곳<br>대상 인구 1천 명당 5.43개</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="wall-section weekend-section" id="weekend" data-scene="waffle">
+      <div class="section-inner">
+        <div class="narrative">
+          <p class="eyebrow">11 · 마지막 공백, 주말</p>
+          <p class="copy">개수만이 문제인 것도 아닙니다.</p>
+          <h2 class="section-title">폭염은<br>주말을 가리고 찾아오지<br>않습니다.</h2>
+          <p class="lede">전체 <strong>4,092곳</strong> 가운데 추가운영으로<br>등록된 쉼터는 <strong>974곳</strong>뿐입니다.</p>
+        </div>
+        <div class="chart-host waffle-host" data-chart="waffle" aria-label="전체 쉼터 중 추가운영 등록 비중 23.8퍼센트"></div>
+      </div>
+    </section>
+
+    <section class="end-section" id="ending" data-scene="ending">
+      <div class="end-copy section-inner narrow">
+        <p class="eyebrow">도시의 그늘</p>
+        <h2 class="section-title">그늘은<br>필요한 곳에<br>닿아야 합니다.</h2>
+        <p class="lede">쉼터가 몇 곳 있는지를 넘어,<br>누가, 어디서, 언제 이용할 수 있는가가 지금은 충분히 고려되지 않고 있습니다.</p>
+        <p class="copy">시설의 개수뿐 아니라 이용 조건과 운영 시간,<br>지역별 필요를 함께 살펴야 합니다.</p>
+      </div>
+      <figure class="end-photo"><img src="assets/alley.jpg" width="1536" height="1024" alt="처음에 보았던 햇빛 아래 주거 골목." loading="lazy" decoding="async"></figure>
+    </section>
+  </main>
+
+  <footer class="site-footer" id="sources">
+    <div class="section-inner">
+      <div class="footer-heading"><a class="wordmark" href="#opening">도시의 <span>그늘</span></a><p class="caption">서울의 여름, 필요한 곳의 쉼터</p></div>
+      <div class="footer-columns">
+        <section aria-labelledby="data-status-title">
+          <h2 id="data-status-title">자료 범위와 데이터</h2>
+          <p>서울시 2026 무더위쉼터 4,092곳의 좌표와 자치구 집계를 연결했습니다. 회원이용시설 2,838곳을 제외하면 비교 대상 쉼터는 1,254곳입니다. 추가운영 등록은 974곳(23.8%)입니다.</p>
+          <p>대상 인구는 기존 동별 자료의 ‘기초수급’ 필드를 기초생활수급 독거노인 인구로 해석합니다. 인구 결측 1개 동은 인구당·상하위 집단 비교에서 제외했습니다.</p>
+          <p>기상청 서울 108번 지점의 2026년 6~8월 일최고기온 33℃ 이상 폭염일은 15일입니다. 질병관리청 잠정 표본감시(증상발생일, 2026.05.15–09.30)는 서울 477명(추정 사망 6명 포함), 전국 4,066명입니다. 전국 요약은 65세 이상 1,421명(34.9%), 집 353명(8.7%), 길가 488명(12.0%), 그 외 장소 3,225명(79.3%)입니다.</p>
+        </section>
+        <section aria-labelledby="definitions-title">
+          <h2 id="definitions-title">비고와 읽는 범위</h2>
+          <p><strong>대상 인구</strong>는 기존 ‘기초수급’ 필드를 기초생활수급 독거노인으로 해석한 값입니다. <strong>회원시설 제외 쉼터</strong>는 비교를 위한 분석상 분류이며, 실제 운영 중단이나 이용 가능성을 뜻하지 않습니다.</p>
+          <p>쉼터 개수는 수용인원·운영시간·접근성을 보장하지 않습니다. 동 안에 0곳이어도 인접 동 시설까지의 접근 여부는 별도 분석이 필요합니다. 인구당 값은 기초수급 독거노인 인구 1천 명당 시설 수이며 분모도 함께 읽어야 합니다.</p>
+          <p>온열질환 통계는 증상발생일 기준 잠정 응급실 표본감시 자료이며 추정 사망을 포함합니다. 03번은 전국 집계, 일별 차트는 서울 집계입니다. 재정자립도와 시설 분포의 관계는 인과관계를 뜻하지 않습니다. 추가운영은 자료의 등록 구분이며, 등록 여부만으로 실제 주말 운영을 판단하지 않습니다.</p>
+          <p>주거·전기요금·냉방 여건과 이용 장벽의 구체 사례, 무더위쉼터 정책 시작 연도와 연도별 시설 변화는 별도 출처 확인이 필요한 항목입니다.</p>
+          <p class="caption final-image-disclosure">이미지 안내: 이 페이지의 이미지는 AI 생성 연출이며 실제 인물·시설·사례를 기록한 사진이 아닙니다.</p>
+        </section>
+        <section aria-labelledby="source-links-title">
+          <h2 id="source-links-title">참고문헌</h2>
+          <ul class="source-links">
+            <li>제공 자료: <code>행정동별_쉼터.csv</code>의 기존 ‘기초수급’ 필드와 동별·자치구별 집계</li>
+            <li><a href="https://data.seoul.go.kr/dataList/OA-21065/S/1/datasetView.do" target="_blank" rel="noreferrer">서울시 무더위쉼터</a> · 2026 시설 목록</li>
+            <li><a href="https://data.seoul.go.kr/dataList/DT201004O140017/S/2/datasetView.do" target="_blank" rel="noreferrer">서울시 재정자립도</a> · 2026 자치구 값</li>
+            <li><a href="https://data.kma.go.kr/climate/heatWave/selectHeatWaveChart.do" target="_blank" rel="noreferrer">기상자료개방포털</a> · 서울 지점 108 일최고기온</li>
+            <li>제공 자료: (260930) 온열질환 발생통계.hwpx · 질병관리청 잠정 표본감시</li>
+          </ul>
+        </section>
+      </div>
+      <div class="footer-bottom"><a class="back-to-top" href="#opening" aria-label="처음으로 돌아가기"><span aria-hidden="true">↑</span></a></div>
+    </div>
+  </footer>
+  <noscript><style>.hero-title,.hero-deck,.hero-shadow{opacity:1!important;transform:none!important}.chart-host:empty::after,.chart-stage:empty::after{content:"인터랙티브 차트를 보려면 JavaScript를 켜주세요.";display:block;padding:3rem}</style></noscript>
+</body>
+</html>
