@@ -491,7 +491,7 @@ function updateCamera(y,vh,intro){
 function updateScene(){
  const vh=innerHeight,y=scrollY,hero=sections.opening;
  const hp=clamp((y-hero.offsetTop)/Math.max(1,hero.offsetHeight-vh));
- const travel=reduced.matches?(hp>.82?1:0):smooth(unit(hp,.56,.96));
+ const travel=reduced.matches?(hp>.82?1:0):smooth(unit(hp,.30,.96));
  const blend=smooth(unit(travel,.88,1));
  set('--world-master',blend);set('--approach-opacity',1-blend);
  const panoramaWidth=approach?.naturalWidth||4083,panoramaHeight=approach?.naturalHeight||1024;
