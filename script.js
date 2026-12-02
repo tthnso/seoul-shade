@@ -491,12 +491,16 @@ function updateCamera(y,vh,intro){
 function updateScene(){
  const vh=innerHeight,y=scrollY,hero=sections.opening;
  const hp=clamp((y-hero.offsetTop)/Math.max(1,hero.offsetHeight-vh));
- const travel=reduced.matches?(hp>.82?1:0):smooth(unit(hp,.65,1));
- const blend=smooth(unit(travel,.28,.82));
+ const travel=reduced.matches?(hp>.82?1:0):smooth(unit(hp,.56,.96));
+ const blend=smooth(unit(travel,.88,1));
  set('--world-master',blend);set('--approach-opacity',1-blend);
- set('--approach-scale',1+travel*.08);set('--approach-x','0vw');
- const fade=1-smooth(unit(hp,.59,.76));
- set('--hero-title',1);set('--hero-shadow',.82);set('--hero-y','0px');set('--hero-copy-fade',fade);set('--scroll-cue-opacity',1-unit(hp,.08,.21));
+ const panoramaWidth=approach?.naturalWidth||4083,panoramaHeight=approach?.naturalHeight||1024;
+ const panoramaHeightOnScreen=Math.max(1,vh-parseFloat(getComputedStyle(root).getPropertyValue('--header'))||vh);
+ const panoramaScale=panoramaHeightOnScreen/panoramaHeight,panoramaTravel=Math.max(0,panoramaWidth*panoramaScale-innerWidth);
+ set('--panorama-x',(-panoramaTravel*travel).toFixed(2)+'px');
+
+ const fade=1-smooth(unit(hp,.84,1));
+ set('--hero-title',1);set('--hero-shadow',.82);set('--hero-y','0px');set('--hero-x',(-110*travel)+'vw');set('--hero-copy-fade',fade);set('--scroll-cue-opacity',1-unit(hp,.03,.16));
  const heat=smooth(unit(y,sections.toll.offsetTop-vh,sections.people.offsetTop+vh*.25));
  set('--heat-level',reduced.matches?.45:mix(.18,1,heat));set('--burn-level',reduced.matches?.35:mix(.1,1,heat));
  const shadeIn=smooth(unit(y,sections.shelter.offsetTop-vh*.95,sections.shelter.offsetTop+vh*.2));
