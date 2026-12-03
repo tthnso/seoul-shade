@@ -1,0 +1,437 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#efeadf">
+  <meta name="description" content="서울의 무더위쉼터는 필요한 곳에 있을까요? 햇빛과 그늘을 따라 시설의 개수와 이용 조건, 지역별 차이를 살펴보는 인터랙티브 저널리즘 기사입니다.">
+  <title>도시의 그늘</title>
+  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="intro.css">
+  <script defer src="js/intro.js"></script>
+  <script defer src="js/data.js"></script>
+  <script defer src="js/map.js"></script>
+  <script defer src="js/charts.js"></script>
+  <script defer src="js/main.js"></script>
+</head>
+<body>
+  <!-- 매미 배경음: 인트로 클릭 시 재생 시작(자동재생 정책 때문에 제스처 필요) -->
+  <audio id="cicada-audio" src="assets/cicada.mp3" preload="auto"></audio>
+
+  <!-- 인트로 오버레이: 그늘 커튼 + 선풍기 + 손글씨. 클릭하면 흩어지며 본문이 드러난다. -->
+  <div class="loader-overlay" id="loaderOverlay" role="button" tabindex="0" aria-label="화면 열기 — 클릭하면 시작합니다">
+    <div class="dense-canopy" id="denseCanopy"></div>
+    <div class="leaf-particles" id="leafParticles"></div>
+    <div class="loader-center">
+      <div class="fan-container">
+        <svg width="446" height="448" viewBox="0 0 446 448" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <g id="image 2" clip-path="url(#clip0_105_1678)">
+            <g id="bg-frame">
+              <path id="Vector" d="M0 0C147.18 0 294.36 0 446 0C446 147.84 446 295.68 446 448C298.82 448 151.64 448 0 448C0 300.16 0 152.32 0 0Z" fill="#009944"/>
+              <path id="Vector_2" transform="translate(0, -10)" d="M223.078 38.0742C225.241 39.1162 226.893 40.2862 228.75 41.8122C233.053 45.2702 237.444 48.5842 241.875 51.8752C247.476 56.0522 252.941 60.3472 258.32 64.8082C262.256 68.0272 266.298 71.1032 270.336 74.1912C280.054 81.6272 289.72 89.1362 299.25 96.8122C303.931 100.536 308.667 104.19 313.393 107.856C317.413 110.977 321.415 114.115 325.375 117.312C328.734 120.02 332.157 122.619 335.625 125.187C341.289 129.402 346.767 133.82 352.217 138.307C356.106 141.5 360.055 144.58 364.094 147.582C370.72 152.51 377.254 157.572 383.687 162.75C394.491 171.438 405.502 179.872 416.5 188.312C417.224 188.869 417.948 189.427 418.693 190.001C419.362 190.512 420.03 191.024 420.719 191.551C421.306 192.001 421.893 192.451 422.498 192.915C424 194 424 194 426 195C426 195.66 426 196.32 426 197C420.808 197.25 415.62 197.43 410.424 197.549C408.662 197.599 406.901 197.667 405.14 197.754C388.201 198.572 388.201 198.572 381.055 192.187C379.346 190.482 377.659 188.754 376 187C374.482 185.762 372.944 184.547 371.375 183.375C368.304 181.014 365.267 178.617 362.25 176.187C356.238 171.365 350.119 166.685 344 162C333.231 153.749 322.51 145.44 311.937 136.937C307.702 133.538 303.405 130.222 299.095 126.919C292.686 122.003 286.345 117 280 112C267.609 102.24 255.2 92.5002 242.671 82.9182C236.336 78.0722 230.137 73.0922 224 68.0002C218.937 69.5582 215.479 72.6522 211.5 76.0002C210.061 77.1902 208.621 78.3792 207.18 79.5662C206.469 80.1532 205.758 80.7402 205.026 81.3442C200.703 84.8772 196.242 88.2302 191.805 91.6172C181.891 99.2112 172.067 106.915 162.335 114.739C157.881 118.313 153.378 121.814 148.842 125.282C144.869 128.323 140.929 131.402 137 134.5C132.44 138.094 127.859 141.657 123.25 145.187C118.643 148.717 114.095 152.313 109.574 155.953C106.68 158.254 103.75 160.505 100.812 162.75C96.049 166.392 91.354 170.11 86.687 173.875C80.712 178.692 74.626 183.341 68.454 187.904C67.828 188.367 67.203 188.831 66.558 189.308C66.287 189.508 66.287 189.508 64.912 190.521C63 192 63 192 60.32 194.637C56.538 197.789 53.077 197.646 48.32 197.488C47.507 197.481 46.695 197.474 45.857 197.467C43.279 197.439 40.703 197.376 38.125 197.312C36.37 197.287 34.614 197.264 32.859 197.244C28.572 197.189 24.286 197.103 20 197C20 196.34 20 195.68 20 195C21.841 193.437 23.685 191.994 25.625 190.562C26.826 189.658 28.026 188.753 29.226 187.847C29.851 187.378 30.475 186.909 31.118 186.426C34.111 184.158 37.054 181.829 40 179.5C44.477 175.97 48.975 172.468 53.5 169C58.499 165.167 63.462 161.292 68.409 157.393C73.339 153.511 78.293 149.66 83.25 145.812C87.856 142.236 92.458 138.657 97 135C103.797 129.53 110.711 124.208 117.603 118.86C129.682 109.486 141.74 100.085 153.748 90.6222C160.597 85.2262 167.466 79.8612 174.387 74.5582C177.621 72.0752 180.823 69.5562 184 67.0002C188.247 63.5812 192.557 60.2502 196.885 56.9352C201.112 53.6932 205.312 50.4182 209.5 47.1252C210.075 46.6732 210.65 46.2202 211.243 45.7542C213.775 43.7612 216.257 41.7702 218.656 39.6172C221 38.0002 221 38.0002 223.078 38.0742Z" fill="#FAFDFB"/>
+            </g>
+            <g id="fan-unit" transform="translate(0, 8)">
+              <path id="Vector_3" d="M317 166C317.492 166.295 317.492 166.295 319.98 167.789C330.227 174.119 339.194 181.82 348 190C348.666 190.601 349.333 191.201 350.02 191.82C363.815 204.801 373.853 222.264 380 240C380.296 240.789 380.593 241.578 380.898 242.391C389.921 267.226 389.049 300.188 378.449 324.302C377.061 327.254 375.548 330.129 374 333C373.493 333.981 372.987 334.962 372.465 335.973C371.034 338.686 369.539 341.347 368 344C367.757 344.428 367.757 344.428 366.527 346.594C350.097 374.045 322.939 392.682 294 405C293.294 405.306 292.589 405.611 291.862 405.927C284.958 408.82 277.927 410.818 270.688 412.688C269.554 412.995 268.42 413.302 267.252 413.619C260.358 415.414 253.774 416.452 246.656 416.8C244 417 244 417 241 418C214.064 419.864 187.281 416.517 162 407C161.67 406.878 161.67 406.878 159.997 406.258C145.384 400.743 131.225 392.7 119 383C118.533 382.635 118.533 382.635 116.172 380.785C94.2179 363.24 73.2589 336.491 68.5349 308.078C67.9999 305 67.9999 305 66.9899 301.781C65.2479 295.127 65.5579 288.276 65.5619 281.438C65.5619 280.655 65.5619 279.873 65.5619 279.067C65.6499 253.865 72.0419 230.65 86.9999 210C87.7029 209.004 88.4049 208.007 89.1289 206.98C105.868 183.867 128.418 168.07 154 156C154.972 155.537 155.944 155.074 156.945 154.598C207.031 132.266 270.555 138.036 317 166ZM183 152C181.783 152.289 180.566 152.577 179.312 152.875C153.844 159.358 129.901 172.851 111 191C110.501 191.462 110.003 191.924 109.489 192.4C86.2299 213.977 71.9679 242.922 70.6839 274.812C70.3629 290.942 72.4969 305.116 78.2929 320.149C78.8779 321.681 79.4259 323.225 79.9649 324.773C84.4429 337.195 92.3469 348.171 101 358C101.719 358.84 102.439 359.681 103.18 360.547C127.002 387.846 159.867 403.312 195 410C195.985 410.188 196.97 410.375 197.984 410.569C206.865 412.103 215.64 412.439 224.625 412.438C225.383 412.439 226.141 412.44 226.922 412.442C241.695 412.42 255.636 410.603 270 407C270.788 406.802 271.577 406.605 272.389 406.401C309.896 396.591 344.18 373.156 364.335 339.79C370.291 329.543 374.73 319.392 377.528 307.873C377.95 306.198 378.451 304.544 378.961 302.895C386.647 276.204 378.943 245.724 365.902 222.003C360.466 212.387 354.157 204.22 346.377 196.396C345.147 195.15 343.954 193.868 342.766 192.582C332.582 181.767 319.956 174.036 307 167C306.533 166.728 306.533 166.728 304.172 165.352C297.078 161.265 289.734 158.625 282 156C280.581 155.445 279.163 154.884 277.75 154.312C269.148 151.302 259.987 150.315 251 149C249.959 148.83 248.918 148.661 247.845 148.486C243.637 147.954 239.54 147.803 235.305 147.762C234.483 147.752 233.661 147.742 232.815 147.732C230.168 147.707 227.522 147.695 224.875 147.688C223.975 147.685 223.074 147.682 222.147 147.68C208.679 147.675 196.047 148.426 183 152Z" fill="#EBF7F0"/>
+              <g id="wind-inner">
+                <path id="Vector_5" d="M126 322C126.99 322 127.98 322 129 322C129.003 322.727 129.005 323.454 129.008 324.203C129.492 336.779 134.432 345.423 143.551 353.941C146.637 356.536 149.335 358.303 153 360C154.155 360.557 155.31 361.114 156.5 361.688C161.716 363.625 167.308 363.414 172.805 363.496C173.859 363.662 174.914 363.829 176 364C177.445 366.035 177.445 366.035 178 368C172.386 371.339 165.626 370.643 159.379 369.535C143.294 365.186 133.129 355.154 125 341C123.483 337.966 123.816 334.825 123.812 331.5C123.8 330.81 123.788 330.121 123.775 329.41C123.77 327.605 123.878 325.801 124 324C124.66 323.34 125.32 322.68 126 322Z" fill="#E9F6EF"/>
+                <path id="Vector_6" d="M305.125 188.562C318.212 193.493 329.249 201.981 335.125 214.835C336.626 218.547 337.16 221.449 337.187 225.437C337.202 226.384 337.216 227.332 337.23 228.308C336.996 231.045 336.397 232.664 335 235C334.01 235 333.02 235 332 235C331.925 233.949 331.85 232.898 331.773 231.816C331.089 224.016 330.405 218.002 325.34 211.699C324 210 324 210 323 207C321.677 206.313 320.341 205.652 319 205C318.134 204.236 317.267 203.473 316.375 202.687C309.111 196.442 301.103 194.043 291.75 193.437C290.487 193.353 289.223 193.269 287.922 193.183C286.958 193.123 285.993 193.062 285 193C284.67 191.349 284.34 189.699 284 188C290.056 184.972 298.915 186.66 305.125 188.562Z" fill="#EDF7F2"/>
+                <path id="Vector_7" d="M176.32 188.734C178 190 178 190 178.742 192.14C178.827 192.754 178.912 193.367 179 194C177.334 194.042 175.666 194.04 174 194C173.835 193.835 173.835 193.835 173 193C160.215 191.477 151.925 194.468 141.336 201.859C132.683 208.862 128.763 218.794 125 229C123.68 228.67 122.36 228.34 121 228C120.585 222.077 121.726 218.322 124.375 213.187C124.732 212.489 125.089 211.79 125.457 211.07C131.612 199.62 141.372 191.783 153.437 187.125C161.483 184.755 168.712 185.323 176.32 188.734Z" fill="#EEF8F2"/>
+                <path id="Vector_8" d="M334 325C335.32 325 336.64 325 338 325C338.771 335.413 334.543 343.198 328.352 351.383C324.457 355.717 319.9 358.894 315 362C314.21 362.526 313.42 363.052 312.605 363.594C304.895 367.756 296.547 367.792 288 367C284.885 365.982 282.764 364.805 280 363C280 361.68 280 360.36 280 359C285.75 359.875 285.75 359.875 288 361C296.866 361.996 303.316 360.379 311 356C311.806 355.542 312.611 355.085 313.441 354.613C322.706 348.891 327.446 342.153 331 332C331.571 330.62 332.153 329.244 332.75 327.875C332.956 327.401 332.956 327.401 334 325Z" fill="#EEF8F2"/>
+              </g>
+              <g id="wind-outer">
+                <path id="Vector_9" d="M170.563 205.5C171.367 205.995 172.172 206.49 173.001 207C173.001 208.32 173.001 209.64 173.001 211C172.361 210.835 171.722 210.67 171.063 210.5C163.794 209.313 158.539 209.413 152.137 213.391C145.552 218.35 141.85 224.355 139.001 232C138.01 231.67 137.021 231.34 136.001 231C135.22 224.913 137.634 220.852 141.001 216C144.481 211.885 148.145 208.428 153.001 206C153.743 205.608 154.486 205.216 155.251 204.812C160.649 203.218 165.375 203.316 170.563 205.5Z" fill="#E7F5ED"/>
+                <path id="Vector_10" d="M143 324C143.99 324 144.98 324 146 324C146.04 324.678 146.08 325.356 146.121 326.055C147.069 334.505 150.531 339.548 157 345C161.191 347.513 164.515 348.417 169.375 348.688C169.905 348.72 169.905 348.72 172.586 348.887C173.383 348.924 174.179 348.961 175 349C175.562 350.938 175.562 350.938 176 353C174.25 354.75 171.945 354.296 169.562 354.375C161.192 354.286 155.176 351.316 149.125 345.625C143.628 339.582 141.524 335.334 141.762 327.039C142 325 142 325 143 324Z" fill="#E9F5EE"/>
+                <path id="Vector_11" d="M290.375 202.688C298.615 202.793 306.495 205.477 312.496 211.247C317.606 217.205 319.595 222.261 319.176 230.128C319.147 230.438 319.147 230.438 319 232C317.68 232.33 316.36 232.66 315 233C314.968 232.649 314.968 232.649 314.809 230.875C313.729 222.511 310.874 217.882 304.313 212.656C300.073 209.688 296.385 208.856 291.313 208.438C290.319 208.353 289.325 208.269 288.301 208.183C287.921 208.153 287.921 208.153 286 207.999C285.437 206.062 285.437 206.062 285 204C286.585 202.416 288.177 202.753 290.375 202.688Z" fill="#E9F5EE"/>
+                <path id="Vector_12" d="M320 322C321.32 322 322.64 322 324 322C323.305 330.341 320.355 336.42 314 342C313.216 342.701 312.433 343.402 311.625 344.125C305.137 348.759 298.944 350.241 291 349C288.668 347.664 288.668 347.664 287 346C287 345.01 287 344.02 287 343C287.955 343.081 288.91 343.162 289.895 343.246C299.481 343.714 305.515 342.625 313 336C316.596 331.774 318.211 327.188 320 322Z" fill="#EAF6EF"/>
+              </g>
+              <g id="fan-blades">
+                <path id="fan-blades_2" d="M246.333 173.444C246.661 173.626 246.661 173.626 248.321 174.546C252.666 177.292 255.142 180.715 256.526 185.745C258.377 199.968 253.262 215.545 250.232 229.285C248.857 235.552 247.521 241.817 246.391 248.135C246.282 248.744 246.282 248.743 245.729 251.827C245.441 254.503 245.391 256.122 246.333 258.602C247.26 259.548 247.26 259.548 250.358 259.685C255.391 259.617 260.342 258.965 265.328 258.307C266.321 258.177 267.316 258.048 268.339 257.916C273.574 257.219 278.744 256.414 283.917 255.349C331.175 245.859 331.175 245.859 343.044 252.215C344.188 253.049 345.312 253.912 346.403 254.817C347.244 255.344 348.085 255.871 348.951 256.414C354.246 261.972 356.145 267.928 356.248 275.633C356.119 283.283 354.365 288.924 349.306 294.609C343.505 300.163 337.669 302.639 329.667 302.482C328.956 302.475 328.246 302.468 327.515 302.461C318.281 302.244 309.182 300.753 300.074 299.288C298.937 299.11 297.798 298.93 296.625 298.745C294.713 298.443 292.803 298.137 290.892 297.828C287.685 297.344 284.473 296.955 281.254 296.568C271.102 295.337 261.038 293.489 250.966 291.719C250.854 292.301 250.742 292.883 250.626 293.482C250.04 295.504 250.04 295.504 248.071 297.574C244.186 303.524 248.269 314.429 249.576 321.11C251.91 333.076 251.91 333.076 252.443 337.842C252.819 340.921 252.819 340.921 253.746 341.867C259.68 370.459 259.68 370.459 254.039 379.992C248.845 386.87 242.142 389.343 234.288 392.016C223.778 392.827 213.761 392.206 205.159 385.274C200.396 380.522 197.165 375.019 197.005 368.139C197.111 363.548 197.929 359.23 198.904 354.759C200.217 348.449 201.357 342.16 202.264 335.776C203.343 328.259 204.96 320.941 206.838 313.59C209.428 303.186 209.428 303.186 207.486 297.898C206.065 295.772 204.768 294.261 202.785 292.665C200.771 292.469 200.771 292.469 198.452 292.791C197.549 292.907 196.645 293.025 195.714 293.145C194.684 293.299 193.654 293.452 192.592 293.611C191.419 293.772 190.246 293.934 189.038 294.1C185.007 294.659 180.982 295.258 176.957 295.858C175.509 296.072 174.063 296.285 172.616 296.499C169.767 296.919 166.918 297.34 164.07 297.763C159.004 298.514 153.937 299.257 148.869 299.998C148.13 300.107 147.391 300.216 146.628 300.328C144.655 300.618 142.68 300.901 140.705 301.181C140.396 301.226 140.396 301.226 138.833 301.457C134.348 302.085 129.941 302.3 125.416 302.305C124.76 302.316 124.105 302.328 123.429 302.34C115.562 302.362 108.932 300.731 103.088 294.997C97.432 288.768 95.7456 282.809 96.0301 274.373C96.6036 267.103 98.5809 262.009 103.642 256.71C113.602 248.583 124.159 249.122 136.417 250.416C147.865 251.868 159.22 253.792 170.532 256.093C175.5 256.961 180.491 257.465 185.512 257.907C190.208 258.345 194.515 259.276 199.078 260.494C200.617 260.731 202.162 260.937 203.711 261.086C204.329 261.145 204.329 261.145 207.418 261.441C209.088 253.485 207.242 246.418 205.457 238.668C204.56 234.77 203.711 230.861 202.861 226.953C202.692 226.179 202.522 225.404 202.348 224.606C200.895 217.893 199.67 211.164 198.615 204.373C198.468 203.445 198.32 202.517 198.168 201.56C196.934 193.329 196.008 186.229 200.932 179.121C212.204 165.823 232.006 165.129 246.333 173.444Z" fill="#FBFDFC"/>
+                <path id="Vector_4" d="M240.865 261.858C245.576 265.8 249.478 270.194 250.271 276.539C250.64 283.245 248.886 289.302 244.839 294.635C240.72 299.064 236.788 301.842 230.697 302.537C229.423 302.553 228.149 302.554 226.875 302.541C226.558 302.55 226.558 302.55 224.95 302.599C219.201 302.593 216.047 300.443 212.007 296.483C211.486 295.867 210.965 295.251 210.429 294.616C209.899 294.003 209.369 293.389 208.822 292.757C204.538 286.702 204.938 279.982 205.564 272.795C207.124 266.715 212.593 262.741 217.61 259.548C225.001 256.826 234.326 257.469 240.865 261.858Z" fill="#039945"/>
+              </g>
+            </g>
+          </g>
+          <defs>
+            <clipPath id="clip0_105_1678"><rect width="446" height="448" fill="white"/></clipPath>
+          </defs>
+        </svg>
+      </div>
+      <div class="loading-text" aria-label="도시의 그늘을 찾아서...">
+        <span style="--i: 0">도</span><span style="--i: 1">시</span><span style="--i: 2">의</span><span style="--i: 3"> </span><span style="--i: 4">그</span><span style="--i: 5">늘</span><span style="--i: 6">을</span><span style="--i: 7"> </span><span style="--i: 8">찾</span><span style="--i: 9">아</span><span style="--i: 10">서</span><span class="dot" style="--d: 0">.</span><span class="dot" style="--d: 1">.</span><span class="dot" style="--d: 2">.</span>
+      </div>
+    </div>
+    <p class="loader-hint">화면을 클릭하면 시작합니다</p>
+  </div>
+
+  <a class="skip-link" href="#toll">본문으로 건너뛰기</a>
+  <div class="world-stage" id="world-stage" aria-hidden="true">
+    <img id="world-approach" class="world-approach" src="assets/alley-courtyard-panorama.png" width="4083" height="1024" alt="" fetchpriority="high">
+    <div class="world-master"><img id="world-master-photo" class="world-picture" src="assets/courtyard-wall-v2.jpg" width="1536" height="1024" alt="" decoding="async"></div>
+    <div class="world-home"><img class="world-home-photo" src="assets/old-air-conditioner.jpg" width="1536" height="1024" alt="" decoding="async"></div>
+    <div class="world-shadow soft-edge"><img class="world-picture" src="assets/courtyard-wall-v2.jpg" width="1536" height="1024" alt=""><img class="world-home-photo" src="assets/old-air-conditioner.jpg" width="1536" height="1024" alt=""></div>
+    <div class="world-shadow"><img class="world-picture" src="assets/courtyard-wall-v2.jpg" width="1536" height="1024" alt=""><img class="world-home-photo" src="assets/old-air-conditioner.jpg" width="1536" height="1024" alt=""></div>
+    <img class="world-hand" src="assets/hand.jpg" width="1536" height="1024" alt="" decoding="async"><div class="world-hand-shade"></div>
+    <img class="world-access" src="assets/facility-silhouette.jpg" width="1536" height="1024" alt="" decoding="async">
+    <div class="world-access-shade"></div>
+  </div>
+  <header class="topbar" aria-label="기사 탐색">
+    <a class="wordmark" href="#opening" aria-label="도시의 그늘 처음으로">도시의 <span>그늘</span></a>
+    <div class="topbar-actions">
+      <button class="quiet-button toc-toggle" id="toc-toggle" type="button" aria-expanded="false" aria-controls="toc-panel">목차 <span aria-hidden="true">＋</span></button>
+    </div>
+    <div class="reading-progress" aria-hidden="true"><span id="reading-progress"></span></div>
+  </header>
+  <nav class="toc-panel" id="toc-panel" aria-label="기사 목차" hidden>
+    <p class="eyebrow">이야기 따라가기</p>
+    <a href="#opening"><span>01</span> 더위 속으로</a>
+    <a href="#calendar"><span>02</span> 달력에 남은 폭염</a>
+    <a href="#people"><span>03</span> 더위가 닿는 사람</a>
+    <a href="#shelter-map"><span>04</span> 지도에 등록된 그늘</a>
+    <a href="#distribution"><span>05</span> 필요한 곳에 있을까</a>
+    <a href="#finance"><span>06</span> 지역의 재정 여건</a>
+    <a href="#weekend"><span>07</span> 주말의 공백</a>
+    <a href="#ending"><span>08</span> 남는 질문</a>
+  </nav>
+
+  <main id="story">
+    <section class="hero" id="opening" data-scene="opening" aria-label="덥다고만 할 일이 아닙니다">
+      <div class="hero-sticky">
+        <div class="hero-shade" aria-hidden="true"></div>
+        <div class="hero-copy">
+          <h1 class="hero-title">덥다고만<br>할 일이 아닙니다.</h1>
+          <p class="hero-deck"><span class="hero-context">모두가 힘든 여름철, 실외에 나가기만 해도 견디기 힘든 무더위.<br>더위는 모든 곳에 내리쬡니다.</span><br><br><span class="hero-turn">그런데</span><br><span class="hero-question">과연 그늘도 필요한 곳에 모두 닿고 있을까요?</span></p>
+        </div>
+        <div class="hero-ground-plane" aria-hidden="true"><div class="hero-shadow">덥다고만<br>할 일이 아닙니다.</div></div>
+        <p class="scroll-cue"><span>천천히 스크롤해보세요</span><span aria-hidden="true">↓</span></p>
+      </div>
+    </section>
+
+    <section class="wall-section toll-section" id="toll" data-scene="toll">
+      <div class="section-inner narrow narrative">
+        <p class="copy">2026년 서울에서 발생한 온열질환자는</p>
+        <p class="big-number stat"><span class="number">477</span><span class="unit">명</span></p>
+        <div id="patient-pictograms" class="patient-pictograms" aria-hidden="true"></div>
+        <p class="lede next-question">그렇다면<br>올해 여름, 폭염은 며칠이나 이어졌을까요?</p>
+      </div>
+    </section>
+
+    <section class="wall-section calendar-section" id="calendar" data-scene="calendar">
+      <div class="section-inner">
+        <div class="calendar-stage">
+          <div class="narrative" id="calendar-narrative">
+            <h2 class="section-title">올해의 여름 달력.</h2>
+            <p class="lede">33℃ 이상의 폭염이 찾아온 날마다 붉게 칠해봅니다.</p>
+          </div>
+          <div class="chart-host calendar-host" id="calendar-chart" data-chart="calendar" aria-label="폭염 날짜를 표시하는 달력"></div>
+          <div class="calendar-total" id="calendar-total">
+            <p class="copy">2026년 서울의 총 폭염일수</p>
+            <p class="big-number stat"><span class="number">15</span><span class="unit">일</span></p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="wall-section heat-section" id="heat" data-scene="heatline">
+      <div class="section-inner">
+        <div class="narrative">
+          <p class="eyebrow">02 · 기온과 환자 발생</p>
+          <h2 class="section-title">더위가 오른 날,<br>어떤 일이 있었을까요?</h2>
+          <p class="lede">같은 날짜 위에 기온과 온열질환자 수를 놓아보았습니다.</p>
+        </div>
+        <div class="chart-host" data-chart="heatline" aria-label="일별 기온과 온열질환자 수 비교 그래프"></div>
+        <p class="copy chart-followup">기온선에 이어 환자 수를 확인해보세요. 날짜를 선택하면 두 값을 함께 읽을 수 있습니다.</p>
+      </div>
+    </section>
+
+    <section class="wall-section people-section" id="people" data-scene="donuts">
+      <div class="section-inner">
+        <div class="narrative">
+          <p class="eyebrow">03 · 전국 더위가 닿는 사람과 장소</p>
+          <h2 class="section-title people-title">폭염은 모두에게<br><span class="ti-1">같은 모습으로</span><br><span class="ti-2">닿지 않습니다.</span></h2>
+          <p class="lede">전국 온열질환자의 연령과 증상 발생 장소를 살펴봅니다.</p>
+        </div>
+        <div class="chart-host donut-host" data-chart="donuts" aria-label="연령과 발생 장소를 나누어 보여주는 도넛 차트"></div>
+        <div class="two-copy">
+          <p class="copy">전국 온열질환자 가운데 <strong>34.9%는 65세 이상</strong>이었고, 발생 장소는 집 <strong>8.7%</strong>, 길가 <strong>12.0%</strong>였습니다.</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="photo-section body-section" id="body" data-scene="body">
+      <img class="photo-backdrop" src="assets/hand.jpg" width="1536" height="1024" alt="뒤에서 본 머리 일부와 햇빛을 가리는 손." loading="lazy" decoding="async">
+      <div class="photo-overlay" aria-hidden="true"></div>
+      <div class="photo-copy">
+        <h2 class="section-title">같은 햇빛도,<br>약자에게 더 가혹한 것이 현실입니다.</h2>
+      </div>
+    </section>
+
+    <section class="photo-section housing-section" id="housing" data-scene="housing">
+      <img class="photo-backdrop" src="assets/old-air-conditioner.jpg" width="1536" height="1024" alt="낡은 주택의 오래된 에어컨과 벽면." loading="lazy" decoding="async">
+      <div class="photo-overlay" aria-hidden="true"></div>
+      <div class="photo-copy">
+        <p class="eyebrow">집이라고 폭염을 피할 수 있을까요?</p>
+        <h2 class="section-title">문을 닫아도<br>더위는 남습니다.</h2>
+        <p class="copy">혼자 지내는 상황, 전기요금 부담,<br>냉방기기를 두기 어려운 주거 여건.</p>
+        <p class="copy">더위를 피하기 어렵게 하는 조건이<br>겹칩니다.</p>
+        <p class="copy target-definition">이 글에서는 <strong>기초생활수급 독거노인</strong>을<br>주요 대상으로 살펴봅니다.<br><span class="caption">이후 차트에서는 ‘대상 인구’라고 부릅니다.</span></p>
+      </div>
+    </section>
+
+    <section class="shade-section" id="shelter" data-scene="shelter">
+      <div class="shade-cut" aria-hidden="true"></div>
+      <div class="section-inner narrow narrative">
+        <p class="eyebrow">처음 만나는 그늘</p>
+        <h2 class="section-title">햇빛을 잠시 피할 곳이 있습니다.</h2>
+        <p class="lede">이들의 희망이 되는<br><strong>무더위쉼터</strong>입니다.</p>
+        <div class="policy-copy">
+          <p class="copy">폭염 대응 정책으로 운영되어 온 무더위쉼터.<br>지자체는 지역 시설을 쉼터로 지정하고,<br>위치와 운영 정보를 안내합니다.</p>
+          <p class="copy">서울에서도 지도를 통해<br>쉼터의 위치와 운영 정보를 확인할 수 있습니다.</p>
+          <p class="caption">정책 시작 연도 확인 전. 연도별 참여 장소 증가 추이는 시계열 자료가 확보되면 연결합니다.</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="question-section wall-section" id="enough" data-scene="enough">
+      <div class="section-inner narrow narrative">
+        <p class="eyebrow">그런데</p>
+        <h2 class="section-title"><span class="twist-lead">이 쉼터들은,</span><strong class="twist-question">충분할까요?</strong></h2>
+      </div>
+    </section>
+
+    <section class="scrolly-group map-group" id="shelter-map" data-scene="map" data-group="map">
+      <div class="scrolly-layout">
+        <div class="chart-stage" data-chart="map" aria-label="서울 무더위쉼터 전체와 회원이용시설 제외 비교 지도"></div>
+        <div class="steps">
+          <article class="step" data-mode="all" data-step="10">
+            <p class="eyebrow">04 · 지도에 등록된 그늘</p>
+            <h2 class="section-title">서울 내에 무더위쉼터가 어떻게 분포하고 있는지 보겠습니다.</h2>
+            <p class="copy">2026년 서울에 등록된 무더위쉼터는</p>
+            <p class="step-number stat">4,092<span>곳</span></p>
+            <p class="copy">그런데</p>
+            <p class="copy">전체 시설에서 회원이용시설을 제외할 때<br>어떻게 달라지는지 살펴봅니다.</p>
+          </article>
+          <article class="step" data-mode="open" data-step="11">
+            <p class="eyebrow">회원만 이용할 수 있는 곳을 제외한다면</p>
+            <h2 class="section-title">같은 지도에서<br>남는 곳은</h2>
+            <p class="step-number stat">1,254<span>곳</span></p>
+            <p class="copy">회원이용시설을 제외한 <strong>‘실질쉼터’</strong>의 개수는<br>1,254곳만 남았습니다.</p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section class="question-section wall-section" id="need" data-scene="need">
+      <div class="section-inner narrow narrative">
+        <p class="eyebrow">개수에서 배치로</p>
+        <p class="copy">1,254곳.<br>여전히 많은 숫자처럼 느껴지나요?</p>
+        <p class="copy">그렇다면 질문을 바꿔봅시다.</p>
+        <h2 class="section-title">필요한 사람이 많은 곳에<br>충분할 만큼의 쉼터가<br>있을까요?</h2>
+      </div>
+    </section>
+
+    <section class="scrolly-group distribution-group" id="distribution" data-scene="scatter" data-group="scatter">
+      <div class="scrolly-layout">
+        <div class="chart-stage" data-chart="scatter" aria-label="행정동별 대상 인구와 쉼터 수의 네 가지 비교"></div>
+        <div class="steps">
+          <article class="step" id="distribution-total" data-mode="total" data-step="13">
+            <p class="eyebrow">05 · 전체 쉼터 / 절대 개수</p>
+            <p class="copy">가로축은 대상 인구,<br>세로축은 전체 쉼터 수입니다.</p>
+            <p class="copy">점 하나는 행정동 하나.<br>인구가 적은 동과 많은 동의 배치를 비교합니다.</p>
+          </article>
+          <article class="step" id="distribution-open" data-mode="open" data-step="14">
+            <p class="eyebrow">06 · 회원이용시설 제외 / 절대 개수</p>
+            <h2 class="section-title">같은 동에서,</h2>
+            <p class="copy">회원이용시설을 제외해보겠습니다.<br>같은 점들이 아래로 움직입니다.</p>
+            <p class="copy">전체 개수와 제외 후 개수의 차이를<br>같은 축 위에서 살펴보세요.</p>
+          </article>
+          <article class="step step--comparison" id="difference" data-mode="open" data-step="15">
+            <p class="eyebrow">상·하위 25%를 비교하면</p>
+            <h2 class="section-title">커지는 정도가<br>달랐습니다.</h2>
+            <p class="copy">대상 인구가 많은 집단과 적은 집단.<br>필요와 공급의 배수는 달랐습니다.</p>
+            <div class="chart-host multiples-host" data-chart="multiples" aria-label="대상 인구와 쉼터 상·하위 25퍼센트 집단 비교"></div>
+          </article>
+          <article class="step" id="distribution-rate-total" data-mode="rateTotal" data-step="16">
+            <p class="eyebrow">07 · 전체 쉼터 / 대상 인구 1천 명당</p>
+            <p class="copy">전체 쉼터 기준으로 돌아와,<br>대상 인구 <strong>1천 명당</strong> 개수를 비교합니다.</p>
+            <p class="copy">세로축의 단위가 바뀝니다.<br>선택한 동의 원래 인구와 개수도 함께 확인하세요.</p>
+          </article>
+          <article class="step" id="distribution-rate-open" data-mode="rateOpen" data-step="17">
+            <p class="eyebrow">08 · 회원이용시설 제외 / 대상 인구 1천 명당</p>
+            <p class="copy">인구당 공급을 비교한 상태에서<br>회원이용시설을 다시 제외합니다.</p>
+            <p class="copy">제외 후 <strong>0곳</strong>이 되는 동도<br>분명 존재합니다.</p>
+            <p class="caption">비율은 원래 인구와 함께 읽어야 합니다. 가로축 인구가 세로축 비율의 분모에도 사용됩니다.</p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section class="photo-section access-section" id="access" data-scene="access">
+      <img class="photo-backdrop" src="assets/facility-silhouette.jpg" width="1536" height="1024" alt="시설 문 앞에 잠시 멈춰 선 노인의 뒷모습 실루엣." loading="lazy" decoding="async">
+      <div class="photo-overlay" aria-hidden="true"></div>
+      <div class="photo-copy">
+        <h2 class="section-title">내리쬐는 무더위 속 한 줄기 그늘 앞에서도,<br>누군가는<br>멈춰 섭니다.</h2>
+        <p class="copy">시설이 있어도<br>무조건 이용할 수 있는 것이 아니기 때문입니다.</p>
+        <p class="copy">일부 회원이용시설에는<br>이용 대상이나 방식에 제약이 있을 수 있습니다.</p>
+        <p class="caption">이용 장벽 관련 사례는 확인된 기사와 출처를 연결할 예정입니다. 모든 시설의 상황을 뜻하지 않습니다.</p>
+      </div>
+    </section>
+
+    <section class="wall-section zero-section" id="zero" data-scene="zero">
+      <div class="section-inner">
+        <div class="narrative">
+          <p class="eyebrow">남는 곳이 0곳인 동</p>
+          <h2 class="section-title">전체 개수에<br>가려져 있던 공백.</h2>
+          <p class="lede">회원이용시설을 제외하면<br>동 내부 등록 쉼터가 0곳인 동이 있습니다.</p>
+        </div>
+        <div class="zero-table-wrap">
+          <table class="zero-table" id="zero-table">
+            <caption class="caption">회원이용시설 제외 후 등록 쉼터가 0곳인 동</caption>
+            <thead>
+              <tr><th scope="col">행정동</th><th scope="col">자치구</th><th scope="col" class="num">대상 인구</th><th scope="col" class="num">전체 쉼터</th><th scope="col" class="num">제외 후</th></tr>
+            </thead>
+            <tbody>
+              <tr><th scope="row">화곡2동</th><td>강서구</td><td class="num">333명</td><td class="num">1곳</td><td class="num zero-cell">0곳</td></tr>
+              <tr><th scope="row">발산1동</th><td>강서구</td><td class="num">513명</td><td class="num">12곳</td><td class="num zero-cell">0곳</td></tr>
+              <tr><th scope="row">일원1동</th><td>강남구</td><td class="num">652명</td><td class="num">3곳</td><td class="num zero-cell">0곳</td></tr>
+              <tr><th scope="row">송파2동</th><td>송파구</td><td class="num">91명</td><td class="num">5곳</td><td class="num zero-cell">0곳</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <section class="editorial-note wall-section" id="limits" data-scene="limits">
+      <div class="section-inner narrow narrative">
+        <p class="eyebrow">여기까지 읽을 때</p>
+        <h2 class="section-title">개수만으로는<br>알 수 없는 것도<br>있습니다.</h2>
+        <p class="copy">전체 개수만으로 드러나지 않는<br>지역별 차이와 이용 조건의 공백이 있습니다.</p>
+        <p class="copy">다만 시설 수만으로 실제 수용능력까지<br>판단할 수는 없습니다.</p>
+        <p class="copy">수용인원, 운영 시간, 실제 이용 가능성,<br>주변 시설까지의 접근성도 함께 살펴야 합니다.</p>
+      </div>
+    </section>
+
+    <section class="question-section wall-section" id="finance-question" data-scene="finance-question">
+      <div class="section-inner narrow narrative">
+        <p class="eyebrow">동에서, 자치구로</p>
+        <h2 class="section-title">쉼터 수는<br>무엇과 관련이<br>있을까요?</h2>
+        <p class="lede">자치구의 재정 여건을 나타내는<br><strong>재정자립도</strong>와 비교해보겠습니다.</p>
+        <p class="caption">분석 단위가 행정동에서 자치구로 바뀝니다.</p>
+      </div>
+    </section>
+
+    <section class="scrolly-group finance-group" id="finance" data-scene="finance" data-group="finance">
+      <div class="scrolly-layout">
+        <div class="chart-stage" data-chart="finance" aria-label="자치구 재정자립도와 대상 인구당 쉼터 수 비교"></div>
+        <div class="steps">
+          <article class="step" data-mode="total" data-step="22">
+            <p class="eyebrow">09-A · 전체 쉼터 / 대상 인구 1천 명당</p>
+            <h2 class="section-title">재정 여건과<br>인구당 쉼터.</h2>
+            <p class="copy">가로축은 재정자립도,<br>세로축은 대상 인구 1천 명당 전체 쉼터 수입니다.</p>
+            <p class="copy">전체적인 분포와 함께<br>같은 방향으로 움직이지 않는 지역도 살펴봅니다.</p>
+          </article>
+          <article class="step" data-mode="open" data-step="23">
+            <p class="eyebrow">09-B · 회원이용시설 제외 / 대상 인구 1천 명당</p>
+            <h2 class="section-title">이용 조건을<br>함께 고려하면.</h2>
+            <p class="copy">같은 자치구에서 회원이용시설을 제외한<br>인구당 쉼터 수로 바꾸어봅니다.</p>
+            <p class="copy">관계의 방향뿐 아니라<br>예외 지역과 원래 인구도 함께 읽어야 합니다.</p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section class="wall-section quartiles-section" id="quartiles" data-scene="financeTable">
+      <div class="section-inner">
+        <div class="narrative">
+          <p class="eyebrow">네 집단의 원래 수치까지</p>
+          <h2 class="section-title">인구와 쉼터를<br>함께 놓아보았습니다.</h2>
+          <p class="lede">자치구를 재정자립도에 따라 네 집단으로 나누었습니다.</p>
+        </div>
+        <div class="chart-host table-host" data-chart="financeTable" aria-label="재정자립도 네 집단의 대상 인구와 쉼터 집계 표"></div>
+      </div>
+    </section>
+
+    <section class="wall-section finance-reading-section" id="finance-reading" data-scene="finance-reading">
+      <div class="section-inner narrow narrative">
+        <p class="eyebrow">중하위 집단과 상위 집단</p>
+        <h2 class="section-title">필요한 사람은 더 많지만,<br>남는 쉼터는.</h2>
+        <p class="copy">중하위 집단의 대상 인구는 <strong>42,521명</strong>,<br>상위 집단은 <strong>20,987명</strong>입니다.</p>
+        <p class="pull-quote">대상 인구는 약 <strong>2배</strong>.<br>실질쉼터는 <strong>288곳</strong>과 <strong>315곳</strong>.</p>
+        <p class="copy">전체 쉼터의 절대 개수가 재정자립도 순서대로<br>늘어나는 모습은 아닙니다.<br>인구당 공급으로 보면 다른 차이가 드러납니다.</p>
+        <p class="copy">이것이 재정자립도가 쉼터 배치를<br>결정했다는 뜻은 아닙니다.</p>
+        <p class="lede next-question">같은 자치구 안에서는 어떨까요?</p>
+      </div>
+    </section>
+
+    <section class="wall-section ward-section" id="wards" data-scene="ward">
+      <div class="section-inner">
+        <div class="narrative">
+          <p class="eyebrow">10 · 영등포구 안에서 다시 보기</p>
+          <h2 class="section-title">같은 구,<br>다른 두 동.</h2>
+          <p class="lede">여의동과 신길4동의 대상 인구와<br>회원이용시설 제외 쉼터를 비교합니다.</p>
+        </div>
+        <div class="chart-host ward-host" data-chart="ward" aria-label="여의동과 신길4동의 대상 인구, 쉼터 수, 인구당 비율 비교"></div>
+        <div class="ward-facts">
+          <p class="copy"><strong>여의동</strong><br>대상 인구 48명 · 실질쉼터 3곳<br>대상 인구 1천 명당 62.50개</p>
+          <p class="copy"><strong>신길4동</strong><br>대상 인구 368명 · 실질쉼터 2곳<br>대상 인구 1천 명당 5.43개</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="wall-section weekend-section" id="weekend" data-scene="waffle">
+      <div class="section-inner">
+        <div class="narrative">
+          <p class="eyebrow">11 · 마지막 공백, 주말</p>
+          <p class="copy">개수만이 문제인 것도 아닙니다.</p>
+          <h2 class="section-title">폭염은<br>주말을 가리고 찾아오지<br>않습니다.</h2>
+          <p class="lede">전체 <strong>4,092곳</strong> 가운데 추가운영으로<br>등록된 쉼터는 <strong>974곳</strong>뿐입니다.</p>
+        </div>
+        <div class="chart-host waffle-host" data-chart="waffle" aria-label="전체 쉼터 중 추가운영 등록 비중 23.8퍼센트"></div>
+      </div>
+    </section>
+
+    <section class="end-section" id="ending" data-scene="ending">
+      <div class="end-copy section-inner narrow">
+        <p class="eyebrow">도시의 그늘</p>
+        <h2 class="section-title">그늘은<br>필요한 곳에<br>닿아야 합니다.</h2>
+        <p class="lede">쉼터가 몇 곳 있는지를 넘어,<br>누가, 어디서, 언제 이용할 수 있는가가 지금은 충분히 고려되지 않고 있습니다.</p>
+        <p class="copy">시설의 개수뿐 아니라 이용 조건과 운영 시간,<br>지역별 필요를 함께 살펴야 합니다.</p>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer" id="sources">
+    <div class="section-inner">
+      <div class="footer-heading"><a class="wordmark" href="#opening">도시의 <span>그늘</span></a><p class="caption">서울의 여름, 필요한 곳의 쉼터</p></div>
+      <div class="footer-columns">
+        <section aria-labelledby="data-status-title">
+          <h2 id="data-status-title">데이터 및 자료 범위</h2>
+          <p>서울시 2026 무더위쉼터 4,092곳의 좌표와 자치구 집계를 연결했습니다. 회원이용시설 2,838곳을 제외하면 비교 대상 쉼터는 1,254곳입니다. 추가운영 등록은 974곳(23.8%)입니다.</p>
+          <p>대상 인구는 기존 동별 자료의 ‘기초수급’ 필드를 기초생활수급 독거노인 인구로 해석합니다. 인구 결측 1개 동은 인구당·상하위 집단 비교에서 제외했습니다.</p>
+          <p>기상청 서울 108번 지점의 2026년 6~8월 일최고기온 33℃ 이상 폭염일은 15일입니다. 질병관리청 잠정 표본감시(증상발생일, 2026.05.15–09.30)는 서울 477명(추정 사망 6명 포함), 전국 4,066명입니다. 전국 요약은 65세 이상 1,421명(34.9%), 집 353명(8.7%), 길가 488명(12.0%), 그 외 장소 3,225명(79.3%)입니다.</p>
+        </section>
+        <section aria-labelledby="definitions-title">
+          <h2 id="definitions-title">비고</h2>
+          <p><strong>대상 인구</strong>는 기존 ‘기초수급’ 필드를 기초생활수급 독거노인으로 해석한 값입니다. <strong>회원시설 제외 쉼터</strong>는 비교를 위한 분석상 분류이며, 실제 운영 중단이나 이용 가능성을 뜻하지 않습니다.</p>
+          <p>쉼터 개수는 수용인원·운영시간·접근성을 보장하지 않습니다. 동 안에 0곳이어도 인접 동 시설까지의 접근 여부는 별도 분석이 필요합니다. 인구당 값은 기초수급 독거노인 인구 1천 명당 시설 수이며 분모도 함께 읽어야 합니다.</p>
+          <p>온열질환 통계는 증상발생일 기준 잠정 응급실 표본감시 자료이며 추정 사망을 포함합니다. 03번은 전국 집계, 일별 차트는 서울 집계입니다. 재정자립도와 시설 분포의 관계는 인과관계를 뜻하지 않습니다. 추가운영은 자료의 등록 구분이며, 등록 여부만으로 실제 주말 운영을 판단하지 않습니다.</p>
+          <p>주거·전기요금·냉방 여건과 이용 장벽의 구체 사례, 무더위쉼터 정책 시작 연도와 연도별 시설 변화는 별도 출처 확인이 필요한 항목입니다.</p>
+          <p class="caption final-image-disclosure">이미지 안내: 이 페이지의 이미지는 AI 생성 연출이며 실제 인물·시설·사례를 기록한 사진이 아닙니다.</p>
+        </section>
+        <section aria-labelledby="source-links-title">
+          <h2 id="source-links-title">사용한 데이터 출처</h2>
+          <ul class="source-links">
+            <li><a href="https://data.seoul.go.kr/dataList/OA-21065/S/1/datasetView.do" target="_blank" rel="noreferrer">서울시 무더위쉼터</a></li>
+            <li><a href="https://data.seoul.go.kr/dataList/DT201004F030013/S/2/datasetView.do?obj_var_id=A&amp;up_itm_id=0112" target="_blank" rel="noreferrer">서울시 독거노인 현황(연령별/동별) 통계</a></li>
+            <li><a href="https://jumin.mois.go.kr/ageStatMonth.do" target="_blank" rel="noreferrer">행정안전부 행정동별 연령별 인구현황</a></li>
+            <li><a href="https://data.seoul.go.kr/dataList/DT201004O140017/S/2/datasetView.do" target="_blank" rel="noreferrer">서울시 재정자립도 통계</a></li>
+            <li><a href="https://data.kma.go.kr/climate/RankState/selectRankStatisticsDivisionList.do" target="_blank" rel="noreferrer">기상청 기상자료개방포털</a></li>
+            <li><a href="https://www.kdca.go.kr/bbs/kdca/258/312830/artclView.do" target="_blank" rel="noreferrer">질병관리청 2026년 온열질환감시체계 운영 결과</a></li>
+            <li><a href="https://www.vworld.kr/dtmk/dtmk_ntads_s002.do?dsId=30017" target="_blank" rel="noreferrer">브이월드 (센서스경계)행정동경계</a></li>
+          </ul>
+        </section>
+      </div>
+      <div class="footer-bottom"><a class="back-to-top" href="#opening" aria-label="처음으로 돌아가기"><span aria-hidden="true">↑</span></a></div>
+    </div>
+  </footer>
+  <noscript><style>.hero-title,.hero-deck,.hero-shadow{opacity:1!important;transform:none!important}.chart-host:empty::after,.chart-stage:empty::after{content:"인터랙티브 차트를 보려면 JavaScript를 켜주세요.";display:block;padding:3rem}</style></noscript>
+</body>
+</html>

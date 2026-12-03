@@ -1,0 +1,5 @@
+.DS_Store
+.kiro/
+_audit/
+node_modules/
+*.log

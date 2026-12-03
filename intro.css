@@ -1,0 +1,194 @@
+/* 인트로 오버레이 — 초록 그늘 커튼 + 선풍기 + "도시의 그늘을 찾아서..." 손글씨.
+   클릭하면 그늘이 나뭇잎으로 흩어지며 사라지고 뒤의 메인 히어로가 드러난다. */
+@font-face {
+  font-family: 'GangwonEduSaeeum_OTFMediumA';
+  src: url('https://fastly.jsdelivr.net/gh/projectnoonnu/noonfonts_2201-2@1.0/GangwonEduSaeeum_OTFMediumA.woff') format('woff');
+  font-weight: normal;
+  font-style: normal;
+}
+
+/* 인트로가 떠 있는 동안 본문 스크롤 잠금 */
+body.intro-locked { overflow: hidden; }
+
+.loader-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 9999;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  cursor: pointer;
+  user-select: none;
+}
+
+.loader-overlay.opening {
+  pointer-events: none;
+  cursor: default;
+}
+
+/* 촘촘한 10열 × 6행 그늘 그리드 */
+.dense-canopy {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  grid-template-columns: repeat(10, 1fr);
+  grid-template-rows: repeat(6, 1fr);
+  z-index: 1;
+}
+
+.canopy-cell {
+  background-color: #009944;
+  margin: -0.6px;
+  will-change: transform, opacity, border-radius;
+  transition:
+    transform 0.95s cubic-bezier(0.35, 0.05, 0.25, 1),
+    border-radius 0.7s ease,
+    opacity 0.85s ease;
+}
+
+.loader-overlay.opening .canopy-cell {
+  opacity: 0;
+  border-radius: var(--r1, 20%) var(--r2, 80%) var(--r3, 25%) var(--r4, 75%);
+  transform:
+    translate(var(--tx, 0px), var(--ty, 0px))
+    rotate(var(--rot, 25deg))
+    scale(0.35);
+  transition-delay: var(--delay, 0s);
+}
+
+/* 랜덤 모양·색상·각도의 작은 나뭇잎 파티클 레이어 */
+.leaf-particles {
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  pointer-events: none;
+  overflow: hidden;
+}
+
+.small-leaf {
+  position: absolute;
+  left: var(--start-x, 50%);
+  top: var(--start-y, 50%);
+  width: var(--size, 18px);
+  height: var(--size, 18px);
+  opacity: 0;
+  transform: translate(-50%, -50%) scale(0.45) rotate(var(--init-rot, 0deg));
+  will-change: transform, opacity;
+}
+
+.loader-overlay.opening .small-leaf {
+  animation: leafScatter var(--dur, 1.15s) cubic-bezier(0.22, 1, 0.36, 1) var(--p-delay, 0s) forwards;
+}
+
+@keyframes leafScatter {
+  0% {
+    opacity: 0;
+    transform: translate(-50%, -50%) scale(0.5) rotate(var(--init-rot, 0deg));
+  }
+  18% { opacity: 0.96; }
+  100% {
+    opacity: 0;
+    transform:
+      translate(calc(-50% + var(--dx, 140px)), calc(-50% + var(--dy, -120px)))
+      scale(0.9)
+      rotate(calc(var(--init-rot, 0deg) + var(--spin, 140deg)));
+  }
+}
+
+/* 중앙 선풍기 + 손글씨 래퍼 */
+.loader-center {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  transition: transform 0.55s cubic-bezier(0.55, 0, 1, 0.45), opacity 0.45s ease;
+}
+
+.loader-overlay.opening .loader-center {
+  transform: translateY(34px) scale(0.92);
+  opacity: 0;
+}
+
+.fan-container { width: 210px; height: 210px; }
+.fan-container svg { width: 100%; height: 100%; display: block; }
+
+#fan-blades {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: spinFan 2s linear infinite;
+}
+
+#wind-inner,
+#wind-outer {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: windRipple 0.9s ease-in-out infinite;
+}
+
+#wind-outer { animation-delay: 0.22s; }
+
+.loading-text {
+  color: #ffffff;
+  font-family: 'GangwonEduSaeeum_OTFMediumA', sans-serif;
+  font-size: 32px;
+  letter-spacing: 0.05em;
+  padding-left: 0.05em;
+}
+
+.loading-text span {
+  display: inline-block;
+  white-space: pre;
+  animation: letterWave 2.4s ease-in-out infinite;
+  animation-delay: calc(var(--i) * 0.08s);
+}
+
+.loading-text span.dot {
+  animation: dotBounce 2.4s ease-in-out infinite;
+  animation-delay: calc(0.88s + var(--d) * 0.14s);
+}
+
+/* 클릭 안내 */
+.loader-hint {
+  position: absolute;
+  bottom: 42px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 4;
+  color: #ffffff;
+  font-size: 14px;
+  letter-spacing: 0.04em;
+  opacity: 0.85;
+  animation: hintPulse 2.2s ease-in-out infinite;
+  pointer-events: none;
+}
+.loader-overlay.opening .loader-hint { opacity: 0; transition: opacity 0.3s ease; }
+
+@keyframes spinFan {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(360deg); }
+}
+
+@keyframes windRipple {
+  0%, 100% { opacity: 0.28; transform: scale(0.97); }
+  50% { opacity: 1; transform: scale(1.03); }
+}
+
+@keyframes letterWave {
+  0%, 40%, 100% { opacity: 0.3; }
+  18% { opacity: 1; }
+}
+
+@keyframes dotBounce {
+  0%, 42%, 100% { opacity: 0.3; transform: translateY(0); }
+  15% { opacity: 1; transform: translateY(-8px); }
+  28% { opacity: 1; transform: translateY(1px); }
+  36% { opacity: 0.9; transform: translateY(0); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  #fan-blades, #wind-inner, #wind-outer,
+  .loading-text span, .loading-text span.dot,
+  .loader-hint { animation: none; }
+}
