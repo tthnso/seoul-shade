@@ -16,7 +16,7 @@ if(zeroDongRows.length&&zeroTableBody){
   .join('');
 }
 const sections=Object.fromEntries(['opening','toll','people','body','housing','shelter','enough','shelter-map','access','zero','ending'].map(id=>[id,byId(id)]));
-const photo=byId('world-master-photo'),approach=byId('world-approach');
+const photo=byId('world-master-photo');
 const progress=byId('reading-progress'),toc=byId('toc-panel'),tocToggle=byId('toc-toggle');
 const calendarSection=byId('calendar'),calendarHost=byId('calendar-chart'),calendarNarrative=byId('calendar-narrative'),calendarTotal=byId('calendar-total');
 let pending=false,naturalW=1536,naturalH=1024;
@@ -90,24 +90,15 @@ function updateCamera(y,vh,intro){
  const tx=clamp(innerWidth*.5-naturalW*x*scale,innerWidth-naturalW*scale,0);
  const ty=clamp(vh*.5-naturalH*fy*scale,vh-naturalH*scale,0);
  set('--world-width',naturalW+'px');set('--world-height',naturalH+'px');set('--world-scale',scale);set('--world-x',tx.toFixed(2)+'px');set('--world-y',ty.toFixed(2)+'px');
- const aW=approach?.naturalWidth||naturalW,aH=approach?.naturalHeight||naturalH;
- const fit=Math.max(innerWidth/aW,vh/aH);
- const floor=clamp(aH*.58*fit,vh*.4,vh*.93);
- set('--hero-floor',floor.toFixed(2)+'px');set('--hero-shadow-y',(floor+(vh-floor)*.55).toFixed(2)+'px');
 }
 function updateScene(){
  const vh=innerHeight,y=scrollY,hero=sections.opening;
  const hp=clamp((y-hero.offsetTop)/Math.max(1,hero.offsetHeight-vh));
- const travel=reduced.matches?(hp>.82?1:0):smooth(unit(hp,.30,.96));
- const blend=smooth(unit(travel,.88,1));
- set('--world-master',blend);set('--approach-opacity',1-blend);
- const panoramaWidth=approach?.naturalWidth||4083,panoramaHeight=approach?.naturalHeight||1024;
- const panoramaHeightOnScreen=Math.max(1,vh-parseFloat(getComputedStyle(root).getPropertyValue('--header'))||vh);
- const panoramaScale=panoramaHeightOnScreen/panoramaHeight,panoramaTravel=Math.max(0,panoramaWidth*panoramaScale-innerWidth);
- set('--panorama-x',(-panoramaTravel*travel).toFixed(2)+'px');
+ const travel=reduced.matches?(hp>.82?1:0):smooth(unit(hp,.12,.86));
+ set('--world-master',travel);set('--alley-opacity',1-travel);
 
- const fade=1-smooth(unit(hp,.84,1));
- set('--hero-title',1);set('--hero-shadow',.82);set('--hero-y','0px');set('--hero-x',(-110*travel)+'vw');set('--hero-copy-fade',fade);set('--scroll-cue-opacity',1-unit(hp,.03,.16));
+ const fade=1-travel;
+ set('--hero-title',1);set('--hero-y','0px');set('--hero-copy-fade',fade);set('--scroll-cue-opacity',1-unit(hp,.03,.14));
  const heat=smooth(unit(y,sections.toll.offsetTop-vh,sections.people.offsetTop+vh*.25));
  set('--heat-level',reduced.matches?.45:mix(.18,1,heat));set('--burn-level',reduced.matches?.35:mix(.1,1,heat));
  const shadeIn=smooth(unit(y,sections.shelter.offsetTop-vh*.95,sections.shelter.offsetTop+vh*.2));
@@ -156,7 +147,7 @@ function frame(){
 }
 function schedule(){if(!pending){pending=true;requestAnimationFrame(frame);}}
 addEventListener('scroll',schedule,{passive:true});addEventListener('resize',()=>{controller.redrawAll();schedule();},{passive:true});reduced.addEventListener('change',schedule);
-photo?.addEventListener('load',()=>{naturalW=photo.naturalWidth;naturalH=photo.naturalHeight;schedule();});approach?.addEventListener('load',schedule);
+photo?.addEventListener('load',()=>{naturalW=photo.naturalWidth;naturalH=photo.naturalHeight;schedule();});
 if(photo?.complete&&photo.naturalWidth){naturalW=photo.naturalWidth;naturalH=photo.naturalHeight;}
 tocToggle?.addEventListener('click',()=>{const open=toc?.hidden??true;if(toc)toc.hidden=!open;tocToggle.setAttribute('aria-expanded',String(open));});
 toc?.querySelectorAll('a').forEach(a=>a.addEventListener('click',()=>{toc.hidden=true;tocToggle?.setAttribute('aria-expanded','false');}));

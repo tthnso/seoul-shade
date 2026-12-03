@@ -85,7 +85,8 @@ function drawAxes(svg, width, height, settings) {
 function calendarChart(host, siteData={}) {
   const actual=Array.isArray(siteData.temperatureDaily)&&siteData.temperatureDaily.length>0;
   const temperatures=new Map((siteData.temperatureDaily||[]).map(d=>[d.date,d]));
-  const { box, detail } = shell(host, !actual, actual?'자료: 기상청 서울 지점 108 일최고기온 · 2026.06.01–08.31 · 폭염일 기준 33℃ 이상':'');
+  const { box, detail } = shell(host, !actual, actual?'출처: 기상청 기상자료개방포털 · 서울시 일최고기온':'');
+  detail.remove();
   box.innerHTML = '<div class="calendar-grid"></div>';
   const grid = box.firstElementChild;
   const heatDates = [], allButtons = [];
@@ -102,19 +103,20 @@ function calendarChart(host, siteData={}) {
       const observed=temperatures.get(date);
       const hot=actual?Boolean(observed?.heatwave):((month===6&&d>=23&&d<=26)||(month===7&&d>=12&&d<=26)||(month===8&&d>=2&&d<=14));
       const temp=actual?observed?.temperature:29.5+(hot?4.4:0)+Math.sin(d*.7+month)*1.5;
-      b.setAttribute('aria-label', `${actual?'':'예시 '}${month}월 ${d}일, ${hot?'폭염일':'비폭염일'}`);
-      b.addEventListener('click', () => { allButtons.forEach(btn => btn.setAttribute('aria-pressed', 'false')); b.setAttribute('aria-pressed','true'); setDetail(detail, `${month}월 ${d}일`, [`최고기온 ${Number(temp).toFixed(1)}℃`, hot ? (actual?'폭염일 · 최고기온 33℃ 이상':'폭염일 표시 예시') : (actual?'폭염 기준 미만':'일반 날짜 표시 예시')], !actual); });
+      const temperatureLabel = `최고기온 ${Number(temp).toFixed(1)}℃`;
+      b.dataset.temperature = temperatureLabel;
+      b.setAttribute('aria-label', `${actual?'':'예시 '}${month}월 ${d}일, ${temperatureLabel}`);
+      b.addEventListener('click', () => { allButtons.forEach(btn => btn.setAttribute('aria-pressed', 'false')); b.setAttribute('aria-pressed','true'); });
       days.append(b); allButtons.push(b); if (hot) heatDates.push(b);
     }
   }
-  detail.textContent = actual?`서울 지점의 일최고기온 자료입니다. 6~8월 33℃ 이상 폭염일 ${heatDates.length}일.`:'날짜를 선택하면 해당 날짜의 기온과 판정 상태를 확인합니다. 현재 칠해지는 날짜는 동작 확인용 예시입니다.';
   let last = -1;
   return { update(p) { const n = Math.round((reduceMotion() ? 1 : p) * heatDates.length); if (n === last) return; last = n; heatDates.forEach((b, i) => b.classList.toggle('is-heat', i < n)); }, resize() {} };
 }
 
 function heatlineChart(host,siteData={}) {
   const actual=Array.isArray(siteData.dailySeries)&&siteData.dailySeries.length>0;
-  const { box, detail } = shell(host, !actual, actual?'출처: 기상청 서울 지점 108 일최고기온 · 질병관리청 응급실 표본감시 · 서울 증상발생일 기준 · 2026.05.15–09.30 · 환자 N=477명, 추정 사망 6명 포함 · 잠정 집계':'');
+  const { box, detail } = shell(host, !actual, actual?'출처: 기상청 기상자료개방포털 서울시 일최고기온 · 질병관리청 서울시 온열질환 발생통계':'');
   const legend = document.createElement('div'); legend.className = 'heatline-legend';
   legend.innerHTML = '<span><i></i>최고기온 (℃)</span><span><svg viewBox="0 0 20 28" aria-hidden="true"><circle cx="10" cy="4" r="3"/><path d="M5 10Q10 7 15 10L17 19H13V28H10V20H9V28H6V19H3Z"/></svg><i class="patient"></i>온열질환자 (명)</span>';
   box.before(legend);
@@ -155,7 +157,7 @@ function heatlineChart(host,siteData={}) {
     hit.addEventListener('pointermove',e=>{if(e.pointerType!=='touch')pick(e);}); hit.addEventListener('click',e=>pick(e,true));
     hit.addEventListener('keydown',e=>{if(e.key==='ArrowRight'||e.key==='ArrowLeft'){e.preventDefault();show(clamp((selected<0?0:selected)+(e.key==='ArrowRight'?1:-1),0,days.length-1),true);}});
     chart={svg,w,h,m,x,yt,yp};
-    function show(i,persist=false){const d=days[i]; selected=i; selectLine.setAttribute('x1',x(i));selectLine.setAttribute('x2',x(i));selectLine.setAttribute('visibility','visible');markers[0].setAttribute('cx',x(i));markers[0].setAttribute('cy',yt(d.temperature));markers[1].setAttribute('cx',x(i));markers[1].setAttribute('cy',yp(d.patients));markers.forEach(n=>n.setAttribute('visibility','visible'));setDetail(detail,actual?d.date:`${d.month}월 ${d.day}일`,[`최고기온 ${d.temperature.toFixed(1)}℃`,`환자 ${d.patients}명`,actual?(d.heatwave?'폭염일 · 33℃ 이상':'폭염 기준 미만'):(d.temperature>=33?'폭염일 음영 예시':'일반 날짜 예시'),...(actual?[`추정 사망 ${d.deaths}명`]:[])],!actual);}
+    function show(i,persist=false){const d=days[i]; selected=i; selectLine.setAttribute('x1',x(i));selectLine.setAttribute('x2',x(i));selectLine.setAttribute('visibility','visible');markers[0].setAttribute('cx',x(i));markers[0].setAttribute('cy',yt(d.temperature));markers[1].setAttribute('cx',x(i));markers[1].setAttribute('cy',yp(d.patients));markers.forEach(n=>n.setAttribute('visibility','visible'));setDetail(detail,actual?d.date:`${d.month}월 ${d.day}일`,[`최고기온 ${d.temperature.toFixed(1)}℃`,`환자 ${d.patients}명`],!actual);}
     apply();
   }
   function apply(){
@@ -181,18 +183,19 @@ function donutsChart(host,siteData={}) {
   const other=actual?summary.otherPlaces:53;
   const WARN='#c0472b',SUN='#d79a24',MUTE='#9aa394';
   const groups=[
-    {name:'연령별 발생',note:'전국 온열질환자',rows:[
+    {name:'연령별 발생',rows:[
       {label:actual?'65세 이상':'65세 이상 예시',count:elderly,color:WARN,emphasis:true},
       {label:actual?'65세 미만':'그 외 연령 예시',count:total-elderly,color:MUTE},
     ]},
-    {name:'증상 발생 장소',note:'전국 온열질환자',rows:[
+    {name:'증상 발생 장소',rows:[
       {label:'길가',count:roadside,color:WARN,emphasis:true},
       {label:'집',count:home,color:SUN,emphasis:true},
       {label:'그 외 장소',count:other,color:MUTE},
     ]},
   ];
   const maxCount=Math.max(...groups.flatMap(g=>g.rows.map(r=>r.count)));
-  const {box,detail}=shell(host,!actual,actual?`출처: 질병관리청 「온열질환 발생통계」 · 전국 · 증상발생일 ${summary.periodStart}–${summary.periodEnd} · 잠정 표본감시, N=${num(total)}명(추정 사망 포함). 노인 기준: 65세 이상.`:'인터랙션 예시 · 전국 요약자료 연결 전');
+  const {box,detail}=shell(host,!actual,actual?`출처: 질병관리청 전국 온열질환 발생통계 · 증상발생일 ${summary.periodStart}–${summary.periodEnd} · N=${num(total)}명`:'인터랙션 예시 · 전국 요약자료 연결 전');
+  detail.remove();
   const barHtml=groups.map(g=>{
     const rowsHtml=g.rows.map(r=>{
       const ratio=r.count/total,len=r.count/maxCount;
@@ -202,7 +205,7 @@ function donutsChart(host,siteData={}) {
         `<span class="hbar-value"><strong>${num(r.count)}</strong>명 · ${(ratio*100).toFixed(1)}%</span>`+
       `</div>`;
     }).join('');
-    return `<div class="hbar-group"><h4>${g.name}<span class="hbar-sub">${g.note} ${num(total)}명 기준</span></h4>${rowsHtml}</div>`;
+    return `<div class="hbar-group"><h4>${g.name}</h4>${rowsHtml}</div>`;
   }).join('');
   box.innerHTML=`<div class="hbar-wrap" role="img" aria-label="전국 온열질환자 ${num(total)}명 중 65세 이상 ${num(elderly)}명(${(elderly/total*100).toFixed(1)}퍼센트), 길가 ${num(roadside)}명, 집 ${num(home)}명, 그 외 ${num(other)}명">${barHtml}</div>`;
   const rows=[...box.querySelectorAll('.hbar-row')];
@@ -216,7 +219,6 @@ function donutsChart(host,siteData={}) {
       row.querySelector('.hbar-value').style.opacity=String(clamp((local-0.35)/0.4));
     });
   }
-  detail.textContent=actual?`전국 ${num(total)}명 중 65세 이상이 ${num(elderly)}명(${(elderly/total*100).toFixed(1)}%)으로 가장 많습니다. 발생 장소는 길가 ${num(roadside)}명, 집 ${num(home)}명, 그 외 ${num(other)}명입니다.`:'연령·발생 장소는 전국 합계 예시입니다.';
   apply(reduceMotion()?1:0);
   return {update(p){apply(p);},resize(){}};
 }
