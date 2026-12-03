@@ -600,6 +600,14 @@ body{font-family:var(--sans);font-size:18px;line-height:1.8;background:#ddd4c3;c
 .map-unconnected p{font-size:12px!important;line-height:1.9!important;margin:0!important}
 .map-district{fill:#d9ded4;stroke:#f6f3e9;stroke-width:1;vector-effect:non-scaling-stroke;transition:fill .25s}
 .map-district:hover{fill:#bfcfc1}
+.map-hover-tooltip{position:absolute;z-index:20;transform:translate(-50%,-100%);padding:7px 10px;border:1px solid #39443a;border-radius:0;background:#f8f5eb;color:#252a25;box-shadow:0 3px 10px #18221d30;font-size:12px;font-weight:600;line-height:1.3;white-space:nowrap;pointer-events:none}
+.map-hover-tooltip[hidden]{display:none}
+.chart-host[data-chart=map]{display:flex;flex-direction:column;min-height:0}
+.chart-host[data-chart=map]>.map-status,.chart-host[data-chart=map]>.map-legend,.chart-host[data-chart=map]>.chart-selection,.chart-host[data-chart=map]>.map-source{flex:0 0 auto}
+.chart-host[data-chart=map]>.chart-visual{flex:1 1 auto;min-height:0;display:flex;align-items:center;justify-content:center;overflow:hidden}
+.chart-host[data-chart=map] .article-chart{width:100%;height:auto;max-height:100%}
+.chart-host[data-chart=map]>.chart-selection{min-height:0;max-height:none;margin:0;padding:0;border:0;overflow:visible}
+.chart-host[data-chart=map]>.map-source{margin:8px 0 0!important;font-size:10px!important;line-height:1.4!important;max-width:none!important}
 .map-dot{fill:var(--shelter,#244c46);transition:opacity .6s,r .3s}
 .map-dot.excluded{fill:#877d63}
 .map-dot.is-hidden{opacity:.05}
@@ -850,7 +858,7 @@ body{font-family:var(--sans);font-size:18px;line-height:1.8;background:#ddd4c3;c
 .scatter-dot.is-picked{fill:#163f34;fill-opacity:1;stroke:#f5f1e6;stroke-width:2.2}
 
 /* --- 5.5 서울 지도 더 크게 ------------------------------------------ */
-#shelter-map .chart-stage [data-chart=map] .article-chart{width:100%;height:auto}
+#shelter-map .chart-stage[data-chart=map] .article-chart{width:100%;height:auto}
 .scrolly-group.map-group .chart-stage{max-height:none}
 @media(min-width:1001px){
   /* 지도 스테이지를 뷰포트 거의 꽉 차게 키운다 */
@@ -929,17 +937,13 @@ body{font-family:var(--sans);font-size:18px;line-height:1.8;background:#ddd4c3;c
   .scrolly-group.map-group{--chart-stage-wide:1;}
   .scrolly-group.map-group .scrolly-layout{grid-template-columns:minmax(330px,.9fr) minmax(0,1.5fr)}
   .scrolly-group.map-group .chart-stage{height:calc(100svh - 56px);min-height:0;max-height:calc(100svh - 56px);top:50px;padding:16px 18px 22px;display:flex;flex-direction:column;overflow:hidden}
-  #shelter-map .chart-stage [data-chart=map]{flex:1 1 auto;min-height:0;display:flex;flex-direction:column;overflow:hidden}
   /* status·legend·caption은 자기 높이를 지키고, 지도만 남는 공간에서 줄어든다 */
-  #shelter-map .chart-stage [data-chart=map] .map-status,
-  #shelter-map .chart-stage [data-chart=map] .map-legend,
-  #shelter-map .chart-stage [data-chart=map] .chart-selection{flex:0 0 auto}
-  #shelter-map .chart-stage [data-chart=map] .chart-visual{flex:1 1 auto;min-height:0;display:flex;align-items:center;justify-content:center;overflow:hidden}
-  #shelter-map .chart-stage [data-chart=map] .article-chart{width:auto;max-width:100%;height:100%;max-height:100%}
-  /* 합친 문단: 두 줄짜리라 지도(배경판) 좌우에 맞춰 들여쓴다. 지도와 자료 사이 여백 확보.
-     줄바꿈되는 둘째 줄(1,254곳 …)은 한 칸 들여써 숨통을 준다. */
-  #shelter-map .chart-stage .chart-selection{padding-inline:6px;max-width:none;margin-top:18px;padding-top:16px}
-  #shelter-map .chart-stage .chart-selection span{padding-left:1.4em;text-indent:-1.4em;display:block}
+  #shelter-map .chart-stage[data-chart=map] .map-status,
+  #shelter-map .chart-stage[data-chart=map] .map-legend,
+  #shelter-map .chart-stage[data-chart=map] .chart-selection,
+  #shelter-map .chart-stage[data-chart=map] .map-source{flex:0 0 auto}
+  #shelter-map .chart-stage[data-chart=map] .chart-visual{flex:1 1 auto;min-height:0;display:flex;align-items:center;justify-content:center;overflow:hidden}
+  #shelter-map .chart-stage[data-chart=map] .article-chart{width:auto;max-width:100%;height:100%;max-height:100%}
 }
 /* 점은 지도가 커져도 비율로 커지지 않게 절대 반지름 고정 */
 .map-dot{r:2.5px}
@@ -1037,9 +1041,23 @@ body{font-family:var(--sans);font-size:18px;line-height:1.8;background:#ddd4c3;c
   #quartiles .narrative .section-title,#quartiles .narrative .lede{word-break:keep-all;overflow-wrap:break-word}
   #quartiles .narrative .section-title{font-size:clamp(30px,3vw,44px)}
   #quartiles .chart-host.table-host{grid-column:2;max-width:none;margin:0}
-  #quartiles .finance-table{font-size:11px}
+  #quartiles .finance-table-wrap{max-width:640px;margin-inline:auto}
+  #quartiles .finance-table{font-size:13px;table-layout:fixed;min-width:620px;max-width:640px}
+  #quartiles .finance-table th{font-size:12px}
   #quartiles .finance-table th,#quartiles .finance-table td{padding:9px 6px}
+  #quartiles .finance-table th:first-child,#quartiles .finance-table td:first-child{width:16%}
+  #quartiles .finance-table th:nth-child(2),#quartiles .finance-table td:nth-child(2){width:9%}
+  #quartiles .finance-table th:nth-child(3),#quartiles .finance-table td:nth-child(3){width:22%}
+  #quartiles .finance-table th:nth-child(4),#quartiles .finance-table td:nth-child(4){width:16%}
+  #quartiles .finance-table th:nth-child(5),#quartiles .finance-table td:nth-child(5){width:18%}
+  #quartiles .finance-table th:last-child,#quartiles .finance-table td:last-child{width:19%;min-width:0}
   #quartiles .finance-table .finance-cellbar{min-width:0}
+}
+@media(max-width:720px){
+  #quartiles .finance-table-wrap{max-width:100%;margin-inline:0}
+  #quartiles .finance-table{font-size:12px;table-layout:auto;min-width:0;max-width:100%}
+  #quartiles .finance-table th{font-size:11px}
+  #quartiles .finance-table th,#quartiles .finance-table td{padding:10px 7px}
 }
 
 /* --- 5.12 벽지 텍스트 섹션만 "책장 넘기듯" 스크롤 스냅 -----------------

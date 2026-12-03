@@ -239,8 +239,8 @@ function scatterChart(host, fiscal=false,siteData={}) {
   const example=!Array.isArray(supplied)||!supplied.length;
   const data=(example?(fiscal?demoGus:demoDongs):supplied).filter(d=>fiscal||Number.isFinite(d.population));
   const noteText=fiscal
-    ?`자료: 서울 자치구별 집계 · 2026 재정자립도·쉼터 수 및 기존 ‘기초수급’ 필드 · N=${data.length}개 자치구.`
-    :`자료: 서울 2026 쉼터 수와 기존 행정동별 ‘기초수급’ 필드 · N=${data.length}개 동. 사용자가 확인한 대상은 기초생활수급 독거노인입니다. 인구 결측 ${siteData.multiples?.excludedPopulationCount??0}개 동은 제외했습니다.`;
+    ?`출처: 서울시 재정자립도 통계 · 서울시 2026 무더위쉼터 · 서울시 독거노인 현황 통계 · N=${data.length}개 자치구.`
+    :`출처: 서울시 2026 무더위쉼터 · 서울시 독거노인 현황 통계 · N=${data.length}개 행정동. 인구 결측 ${siteData.multiples?.excludedPopulationCount??0}개 동 제외.`;
   const {box,detail}=shell(host,example,example?'':noteText);
   const tools=document.createElement('div');tools.className='chart-tools';box.before(tools);
   const stateLabel=document.createElement('p');stateLabel.className='scatter-state';box.before(stateLabel);
@@ -298,7 +298,7 @@ function scatterChart(host, fiscal=false,siteData={}) {
 
 function multiplesChart(host,multiples={}){
   const example=!Number.isFinite(multiples.population);
-  const {box,detail}=shell(host,example,example?'원고 제공 비교값':`자료: 서울 2026 쉼터 수와 기존 기초수급 독거노인 인구 · 하위·상위 25% 각 ${multiples.groupSize}개 동 · 인구 결측 ${multiples.excludedPopulationCount}개 동 제외.`);
+  const {box,detail}=shell(host,example,example?'원고 제공 비교값':`출처: 서울시 2026 무더위쉼터 · 서울시 독거노인 현황 통계 · 하위·상위 25% 각 ${multiples.groupSize}개 동 · 인구 결측 ${multiples.excludedPopulationCount}개 동 제외.`);
   const source=example?{population:9.3,total:1.9,open:1.4}:multiples;
   const data=[['기초수급 독거노인 인구',source.population],['전체 쉼터',source.total],['회원시설 제외',source.open]];
   box.innerHTML='<div class="multiple-rows">'+data.map(([name,v])=>`<div class="multiple-row"><span class="multiple-name">${name}</span><div class="multiple-track"><span class="multiple-baseline" aria-hidden="true"></span><div class="multiple-bar" style="width:${v/10*100}%"></div></div><span class="multiple-value">${v.toFixed(1)}<small style="font-size:12px">배</small></span></div>`).join('')+'</div><div class="multiple-axis"><span>0</span><span>하위 집단 = 1</span><span>10배</span></div>';
@@ -308,13 +308,27 @@ function multiplesChart(host,multiples={}){
 
 function mapChart(host,siteData={}){
   const pointCount=siteData.mapFacilities?.length||siteData.facilities?.length||0;
-  // 출처 note는 shell이 만들지 않게 하고, 설명+출처를 지도 아래 한 문단으로 합친다.
+  // 출처는 지도 아래 독립된 캡션으로 표시한다.
   const {box,detail}=shell(host,!pointCount,'');
   const status=document.createElement('div');status.className='map-status';status.innerHTML='<span></span>';box.before(status);
-  const legend=document.createElement('div');legend.className='map-legend';legend.innerHTML='<span><i aria-hidden="true"></i><span class="map-shade-label"></span></span><span class="map-open-key"><i class="map-point-key" aria-hidden="true"></i>회원시설 제외</span><span class="map-member-key"><i class="map-member-point-key" aria-hidden="true"></i>회원시설</span>';box.before(legend);
-  let geo=null,geoKey='',open=false,lastIncoming,points=[],districts=[],w=600,h=440,svg;
+  const legend=document.createElement('div');legend.className='map-legend';legend.innerHTML='<span class="map-member-key"><i class="map-member-point-key" aria-hidden="true"></i>회원시설</span><span class="map-open-key"><i class="map-point-key" aria-hidden="true"></i>실질쉼터</span>';box.before(legend);
+  const source=document.createElement('p');source.className='chart-data-note map-source';source.textContent='출처: 행정동 경계 · 서울시 2026 무더위쉼터.';host.append(source);
+  const tooltip=document.createElement('div');tooltip.className='map-hover-tooltip';tooltip.hidden=true;host.append(tooltip);
+  let geo=null,geoKey='',open=false,lastIncoming,points=[],districts=[],w=600,h=440,svg,hoveredDistrict=null,hoveredPointer=null;
   const guByName=new Map((siteData.gus||[]).map(g=>[g.name,g]));
   const geoKeys=new WeakMap();
+  function renderTooltip(){
+    if(!hoveredDistrict?.gu||!hoveredPointer){tooltip.hidden=true;return;}
+    const key=open?'open':'total',count=hoveredDistrict.gu[key];
+    if(!Number.isFinite(count)){tooltip.hidden=true;return;}
+    tooltip.textContent=`${hoveredDistrict.name} · ${open?'회원시설 제외 ':''}쉼터 ${num(count)}곳`;
+    const rect=host.getBoundingClientRect();
+    tooltip.style.left=`${hoveredPointer.x-rect.left}px`;
+    tooltip.style.top=`${hoveredPointer.y-rect.top-8}px`;
+    tooltip.hidden=false;
+  }
+  function showTooltip(e,district){hoveredDistrict=district;hoveredPointer={x:e.clientX,y:e.clientY};renderTooltip();}
+  function hideTooltip(district){if(hoveredDistrict?.node!==district.node)return;hoveredDistrict=null;hoveredPointer=null;tooltip.hidden=true;}
   function installGeo(next){
     if(!next||typeof next!=='object')return;
     let key=geoKeys.get(next);
@@ -327,7 +341,8 @@ function mapChart(host,siteData={}){
   }
   function build(){
     if(!geo){box.innerHTML='<div class="map-unconnected"><b>서울의 쉼터 지도</b><p>자치구 경계 데이터를 불러오지 못했습니다.<br>경계 파일과 데이터 경로를 확인해 주세요.</p></div>';return;}
-    const created=makeSVG(box,'서울 자치구별 무더위쉼터 수와 실제 시설 좌표. 전체 4,092곳과 회원시설 제외 1,254곳.',Math.max(560,Math.round(innerWidth<=720?stickyPlotHeight(host,box,520):Math.min(innerHeight*0.72,760))));svg=created.svg;w=created.width;h=created.height;
+    const mapHeight=Math.max(innerWidth<=720?220:360,stickyPlotHeight(host,box,760));
+    const created=makeSVG(box,'서울 자치구별 무더위쉼터 수와 실제 시설 좌표. 전체 4,092곳과 회원시설 제외 1,254곳.',mapHeight);svg=created.svg;w=created.width;h=created.height;
     const features=geo.type==='FeatureCollection'?geo.features:[geo];
     const all=[];features.forEach(f=>{const g=f.geometry||f;if(g.type==='Polygon')g.coordinates.forEach(r=>r.forEach(c=>all.push(c)));if(g.type==='MultiPolygon')g.coordinates.forEach(p=>p.forEach(r=>r.forEach(c=>all.push(c))));});
     if(!all.length){box.innerHTML='<div class="map-unconnected"><b>서울의 쉼터 지도</b><p>자치구 경계에 표시할 좌표가 없습니다.</p></div>';return;}
@@ -339,9 +354,12 @@ function mapChart(host,siteData={}){
     features.forEach(f=>{
       const geometry=f.geometry||f,name=f.properties?.name||f.properties?.NAME||f.properties?.adm_nm||f.properties?.SIG_KOR_NM||'서울 자치구';
       const d=rings(geometry).map(r=>r.map((c,j)=>(j?'L':'M')+project(c).map(v=>v.toFixed(1)).join(',')).join(' ')+'Z').join(' ');
-      const n=el('path',{d,class:'map-district'},svg),gu=guByName.get(name);
+      const n=el('path',{d,class:'map-district'},svg),gu=guByName.get(name),district={node:n,name,gu};
+      n.addEventListener('pointerenter',e=>showTooltip(e,district));
+      n.addEventListener('pointermove',e=>showTooltip(e,district));
+      n.addEventListener('pointerleave',()=>hideTooltip(district));
       n.addEventListener('click',()=>gu?setDetail(detail,name,[`전체 ${num(gu.total)}곳`,`회원시설 제외 ${num(gu.open)}곳`,`2026 재정자립도 ${gu.fiscal.toFixed(1)}%`]):setDetail(detail,name,['자치구 집계 자료를 찾을 수 없습니다.']));
-      districts.push({node:n,name,gu});
+      districts.push(district);
     });
     points=[];
     for(const facility of siteData.mapFacilities||siteData.facilities||[]){
@@ -352,18 +370,12 @@ function mapChart(host,siteData={}){
     apply();
   }
   function apply(){
-    const key=open?'open':'total',count=siteData.totals?.[key]??(open?1254:4092),max=Math.max(...districts.map(d=>d.gu?.[key]||0));
-    status.querySelector('span').textContent=(open?'회원시설 제외 쉼터 · 25개 구 · ':'전체 등록 쉼터 · 25개 구 · ')+num(count)+'곳';
-    legend.querySelector('.map-shade-label').textContent=open?'음영 = 자치구별 회원시설 제외 쉼터 수':'음영 = 자치구별 전체 쉼터 수';
-    legend.querySelector('.map-open-key').style.display='inline-flex';
-    legend.querySelector('.map-member-key').style.display=open?'none':'inline-flex';
+    const key=open?'open':'total',max=Math.max(...districts.map(d=>d.gu?.[key]||0));
+    status.querySelector('span').textContent='전체 등록 쉼터';
     const noMotion=window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
     points.forEach(p=>{p.node.style.transition=noMotion?'none':'opacity .45s ease';p.node.style.visibility='visible';p.node.style.opacity=String(open&&p.member?0:1);});
     districts.forEach(d=>d.node.setAttribute('fill',color(d.gu?.[key]||0,0,max)));
-    detail.textContent=(open
-      ?'자치구 음영과 점은 회원시설 제외 1,254곳을 나타냅니다. 전체 4,092곳의 좌표가 제공되어 제외 시설은 지도에서 숨겼습니다.'
-      :'자치구 음영과 점은 전체 4,092곳입니다. 초록 점은 회원시설 2,838곳이며 다음 상태에서 지도에서 제외되고, 주황 점이 남는 쉼터입니다.')
-      +' 자료: 2026 무더위쉼터 전체 4,092곳 좌표 및 동·자치구 집계, 회원시설 제외 시 1,254곳.';
+    renderTooltip();
   }
   build();apply();
   return {update(p,state={}){if(state.geojson&&state.geojson!==geo)installGeo(state.geojson);if(typeof state.open==='boolean'&&state.open!==lastIncoming){lastIncoming=state.open;open=state.open;apply();}},resize:build};
@@ -371,11 +383,11 @@ function mapChart(host,siteData={}){
 
 function financeTableChart(host,quartiles=[]){
   const actual=Array.isArray(quartiles)&&quartiles.length===4;
-  const {box,detail}=shell(host,!actual,actual?`자료: 서울 25개 자치구 집계 · 2026 재정자립도별 4개 집단(${quartiles.map(d=>d.guCount).join('/') }개 구) · 기존 기초수급 독거노인 인구·2026 쉼터 수.`:'원고 제공 집단 합계 · 단위와 분모를 함께 읽습니다');
+  const {box,detail}=shell(host,!actual,actual?'출처: 서울시 재정자립도 통계 · 서울시 2026 무더위쉼터 · 서울시 독거노인 현황 통계 · N=25개 자치구.':'원고 제공 집단 합계 · 단위와 분모를 함께 읽습니다');
   const data=actual?quartiles.map(d=>[d.name,d.guCount,d.population,d.total,d.open,d.rate]):[['하위',7,65542,1313,328,5.0],['중하위',6,42521,1012,288,6.8],['중상위',6,32667,1011,323,9.9],['상위',6,20987,756,315,15.0]];
   box.innerHTML=`<div class="finance-table-wrap"><table class="finance-table"><thead><tr><th>재정 집단</th><th class="finance-extra">구 수</th><th data-col="population">대상 인구<br>(명)</th><th class="finance-extra">전체 쉼터<br>(곳)</th><th data-col="open">제외 후<br>(곳)</th><th data-col="rate">1천 명당<br>제외 후 (개)</th></tr></thead><tbody>${data.map((d,i)=>`<tr><td><button type="button" data-group="${i}" aria-pressed="false">${d[0]}</button></td><td class="finance-extra">${d[1]}</td><td data-col="population">${num(d[2])}</td><td class="finance-extra">${num(d[3])}</td><td data-col="open">${num(d[4])}</td><td data-col="rate"><div class="finance-cellbar"><span>${d[5].toFixed(1)}</span><i style="width:${d[5]/15*40}px" aria-hidden="true"></i></div></td></tr>`).join('')}</tbody></table></div>`;
   box.querySelectorAll('button').forEach(b=>b.addEventListener('click',()=>{box.querySelectorAll('tr').forEach(tr=>tr.classList.remove('is-picked'));box.querySelectorAll('button').forEach(n=>n.setAttribute('aria-pressed','false'));b.closest('tr').classList.add('is-picked');b.setAttribute('aria-pressed','true');const d=data[Number(b.dataset.group)];setDetail(detail,d[0]+' 집단',[`${d[1]}개 구`,`대상 ${num(d[2])}명`,`제외 후 ${num(d[4])}곳`,`1천 명당 ${d[5].toFixed(1)}개`]);}));
-  detail.textContent='지표는 회원시설 제외 쉼터 집단 합계 ÷ 기초생활수급 독거노인 집단 합계 × 1,000입니다. 재정자립도 2026년 값으로 나눈 집단별 합계이며, 구별 비율의 단순 평균이 아닙니다.';
+  detail.textContent='지표는 2026년 재정자립도 순으로 자치구를 네 집단으로 나눈 뒤, 집단별로 회원시설을 제외한 쉼터 수 합계를 기초생활수급 독거노인 인구 합계로 나누고 1,000을 곱해 계산했습니다.';
   let last='';return {update(p,state={}){const col=state.column||['population','open','rate'][Math.min(2,Math.floor(p*3))];if(last===col)return;last=col;box.querySelectorAll('[data-col]').forEach(n=>n.classList.toggle('is-current',n.dataset.col===col));},resize(){}};
 }
 
@@ -383,7 +395,7 @@ function wardChart(host,siteData={}){
   const data=(siteData.dongs||[]).filter(d=>['여의동','신길4동'].includes(d.name));
   const actual=data.length===2;
   const rows=actual?data:[{name:'여의동',population:48,open:3,rateOpen:62.5},{name:'신길4동',population:368,open:2,rateOpen:5.43}];
-  const {box,detail}=shell(host,!actual,actual?'자료: 서울 영등포구 여의동·신길4동 · 기존 기초수급 독거노인 인구 및 2026 쉼터 수. 두 동 사례 비교이며 구 전체 평균은 아닙니다.':'원고 제공 두 동의 비교 · 원래 인구와 시설 수를 함께 표시');
+  const {box,detail}=shell(host,!actual,actual?'출처: 서울시 2026 무더위쉼터 · 서울시 독거노인 현황 통계.':'원고 제공 두 동의 비교 · 원래 인구와 시설 수를 함께 표시');
   let mode='population',lastIncoming;
   const tools=document.createElement('div');tools.className='chart-tools';box.before(tools);
   for(const [key,label]of Object.entries({population:'대상 인구',open:'회원시설 제외 쉼터',rate:'1천 명당'})){const b=document.createElement('button');b.type='button';b.textContent=label;b.dataset.mode=key;b.addEventListener('click',()=>{mode=key;draw();});tools.append(b);}
@@ -394,7 +406,7 @@ function wardChart(host,siteData={}){
 
 function waffleChart(host,totals={}){
   const additional=Number.isFinite(totals.additional)?totals.additional:974,total=Number.isFinite(totals.shelters)?totals.shelters:4092,rate=additional/total*100;
-  const {box,detail}=shell(host,false,`자료: 서울 2026 쉼터 목록 · 전체 N=${num(total)}곳 중 추가운영 등록 ${num(additional)}곳(${rate.toFixed(1)}%) · 100칸 중 한 칸은 전체의 약 1%.`);
+  const {box,detail}=shell(host,false,`출처: 서울시 2026 무더위쉼터`);
   const portion=rate;
   box.innerHTML=`<div class="waffle-layout"><div class="waffle-grid" role="img" aria-label="전체 ${num(total)}곳 중 추가운영 등록 ${num(additional)}곳, 약 ${rate.toFixed(1)}퍼센트">${Array.from({length:100},()=>'<span class="waffle-cell" aria-hidden="true"></span>').join('')}</div><div><div class="waffle-legend"><i aria-hidden="true"></i>추가운영 등록</div><div class="waffle-rate">${rate.toFixed(1)}<small>%</small></div><p class="waffle-count">전체 ${num(total)}곳 중<br><strong style="color:var(--ink,#2c302b);font-weight:500">${num(additional)}곳</strong></p></div></div>`;
   detail.textContent='추가운영 등록 여부를 표시합니다. 등록되지 않았다는 사실만으로 주말 휴무를 뜻하지 않습니다.';
