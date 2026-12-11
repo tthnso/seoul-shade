@@ -127,10 +127,11 @@ function heatlineChart(host,siteData={}) {
   const maxPatients=Math.max(10,Math.ceil(Math.max(...days.map(d=>d.patients))/10)*10);
   const minTemp=Math.floor(Math.min(...days.map(d=>d.temperature))/4)*4,maxTemp=Math.ceil(Math.max(...days.map(d=>d.temperature))/4)*4;
   const drawId='heatline-draw-'+(++uid);
-  let chart, tempLine, patientLine, tempReveal, patientReveal, plotWidth=0, bands = [], selectLine, markers = [], pNow = 0, selected = -1;
+  let chart, tempLine, patientLine, tempReveal, patientReveal, plotWidth=0, bands = [], selectLine, markers = [], tooltip, pinned=false, pNow = 0, selected = -1;
   function build() {
     const h = box.clientWidth < 400 ? 345 : 390;
     const { svg, width: w } = makeSVG(box, actual?'서울 일별 최고기온과 잠정 온열질환자 수 비교':'기온과 온열질환자 발생의 날짜별 비교. 인터랙션 예시 데이터.', h);
+    tooltip=document.createElement('div');tooltip.className='heatline-tooltip';tooltip.hidden=true;tooltip.setAttribute('aria-hidden','true');box.append(tooltip);
     const m = { l: 40, r: 38, t: 32, b: 42 }, pw = w - m.l - m.r, ph = h - m.t - m.b;
     const x = i => m.l + i / Math.max(1,days.length-1) * pw, yt = v => m.t + (maxTemp-v) / Math.max(1,maxTemp-minTemp) * ph, yp = v => m.t + (maxPatients-v) / maxPatients * ph;
     for (let j = 0; j <= 4; j++) { const y = m.t + j / 4 * ph; line(svg,m.l,y,w-m.r,y,{class:'chart-grid'}); text(svg,m.l-9,y+4,(maxTemp-(maxTemp-minTemp)*j/4).toFixed(0),{'text-anchor':'end',class:'chart-tick'}); text(svg,w-m.r+8,y+4,String(Math.round(maxPatients*(1-j/4))),{class:'chart-tick'}); }
@@ -153,11 +154,12 @@ function heatlineChart(host,siteData={}) {
     selectLine = line(svg,m.l,m.t,m.l,h-m.b,{class:'heatline-select',visibility:'hidden'});
     markers = [el('circle',{r:4,fill:heat(),visibility:'hidden'},svg),el('circle',{r:4,fill:ink(),visibility:'hidden'},svg)];
     const hit = el('rect',{x:m.l,y:m.t,width:pw,height:ph,fill:'transparent',tabindex:0,'aria-label':'날짜 선택. 좌우 방향키로 날짜를 이동합니다.'},svg);
-    function pick(e, persist = false) { const rect=svg.getBoundingClientRect(), local=(e.clientX-rect.left)*w/rect.width; show(Math.round(clamp((local-m.l)/pw)*(days.length-1)),persist); }
+    function pick(e, persist = false) { const rect=svg.getBoundingClientRect(), local=(e.clientX-rect.left)*w/rect.width; show(Math.round(clamp((local-m.l)/pw)*(days.length-1)),persist,e); }
     hit.addEventListener('pointermove',e=>{if(e.pointerType!=='touch')pick(e);}); hit.addEventListener('click',e=>pick(e,true));
+    hit.addEventListener('pointerleave',()=>{if(pinned)return;tooltip.hidden=true;selectLine.setAttribute('visibility','hidden');markers.forEach(n=>n.setAttribute('visibility','hidden'));selected=-1;});
     hit.addEventListener('keydown',e=>{if(e.key==='ArrowRight'||e.key==='ArrowLeft'){e.preventDefault();show(clamp((selected<0?0:selected)+(e.key==='ArrowRight'?1:-1),0,days.length-1),true);}});
     chart={svg,w,h,m,x,yt,yp};
-    function show(i,persist=false){const d=days[i]; selected=i; selectLine.setAttribute('x1',x(i));selectLine.setAttribute('x2',x(i));selectLine.setAttribute('visibility','visible');markers[0].setAttribute('cx',x(i));markers[0].setAttribute('cy',yt(d.temperature));markers[1].setAttribute('cx',x(i));markers[1].setAttribute('cy',yp(d.patients));markers.forEach(n=>n.setAttribute('visibility','visible'));setDetail(detail,actual?d.date:`${d.month}월 ${d.day}일`,[`최고기온 ${d.temperature.toFixed(1)}℃`,`환자 ${d.patients}명`],!actual);}
+    function show(i,persist=false,pointerEvent=null){const d=days[i],date=actual?d.date:`${d.month}월 ${d.day}일`; selected=i;pinned=persist;selectLine.setAttribute('x1',x(i));selectLine.setAttribute('x2',x(i));selectLine.setAttribute('visibility','visible');markers[0].setAttribute('cx',x(i));markers[0].setAttribute('cy',yt(d.temperature));markers[1].setAttribute('cx',x(i));markers[1].setAttribute('cy',yp(d.patients));markers.forEach(n=>n.setAttribute('visibility','visible'));setDetail(detail,date,[`최고기온 ${d.temperature.toFixed(1)}℃`,`환자 ${d.patients}명`],!actual);tooltip.textContent=`${date}\n최고기온 ${d.temperature.toFixed(1)}℃ · 환자 ${d.patients}명`;tooltip.hidden=false;const rect=box.getBoundingClientRect(),sx=rect.width/w,sy=rect.height/h,anchorX=pointerEvent?pointerEvent.clientX-rect.left:x(i)*sx,anchorY=pointerEvent?pointerEvent.clientY-rect.top:yt(d.temperature)*sy;tooltip.style.left=`${clamp(anchorX+12,8,rect.width-tooltip.offsetWidth-8)}px`;tooltip.style.top=`${clamp(anchorY-tooltip.offsetHeight-12,8,rect.height-tooltip.offsetHeight-8)}px`;}
     apply();
   }
   function apply(){
@@ -232,7 +234,10 @@ const demoDongs=Array.from({length:68},(_,i)=>{
 });
 const demoGus=Array.from({length:25},(_,i)=>{
   const fiscal=17+seeded(i+1,6)*56;
-  return {id:i,name:`예시 구 ${String(i+1).padStart(2,'0')}`,fiscal,total:4+fiscal*.24+seeded(i+1,7)*12,open:2+fiscal*.15+seeded(i+1,8)*6,population:Math.round(1700+seeded(i+1,9)*10500)};
+  const population=Math.round(1700+seeded(i+1,9)*10500);
+  const total=4+fiscal*.24+seeded(i+1,7)*12;
+  const open=2+fiscal*.15+seeded(i+1,8)*6;
+  return {id:i,name:`예시 구 ${String(i+1).padStart(2,'0')}`,fiscal,total,open,population,rateTotal:total/population*1000,rateOpen:open/population*1000};
 });
 function scatterChart(host, fiscal=false,siteData={}) {
   const supplied=fiscal?siteData.gus:siteData.dongs;
@@ -252,9 +257,9 @@ function scatterChart(host, fiscal=false,siteData={}) {
   const xMax=fiscal?80:Math.max(500,Math.ceil(maxPopulation/500)*500);
   const maxRate=fiscal?Math.max(10,Math.ceil(Math.max(...data.flatMap(d=>[d.rateTotal||0,d.rateOpen||0]))/10)*10):150;
   const maxTotal=Math.max(10,Math.ceil(Math.max(...data.map(d=>Math.max(d.total||0,d.open||0)))/10)*10);
-  function maxY(){return mode.startsWith('rate')?maxRate:maxTotal;}
+  function maxY(){return fiscal||mode.startsWith('rate')?maxRate:maxTotal;}
   function xVal(d){return fiscal?d.fiscal:d.population;}
-  function yVal(d){return d[mode];}
+  function yVal(d,selectedMode=mode){return d[fiscal?(selectedMode==='total'?'rateTotal':'rateOpen'):selectedMode];}
   const revealOrder=data.map((d,i)=>i).sort((a,b)=>xVal(data[a])-xVal(data[b]));
   function applyReveal(){const progress=clamp(revealProgress)*data.length;revealOrder.forEach((index,rank)=>{const dot=dots[index];if(!dot)return;const opacity=String(clamp(progress-rank));dot.style.opacity=opacity;dot.style.pointerEvents=opacity==='0'?'none':'auto';});}
   function px(d){return m.l+xVal(d)/xMax*(w-m.l-m.r);}
@@ -274,7 +279,7 @@ function scatterChart(host, fiscal=false,siteData={}) {
   function draw(){
     if(!svg)return;clear(axis);
     const yTitle=fiscal||mode.startsWith('rate')?'대상 인구 1천 명당 쉼터 (개)':'쉼터 (개)';
-    drawAxes(axis,w,h,{margin:m,maxX:xMax,maxY:maxY(),xTitle:fiscal?'재정자립도 2026 (%)':'기초수급 독거노인 인구 (명)',yTitle,xFormat:n=>num(Math.round(n)),yFormat:n=>num(Math.round(n)),xTicks:4,yTicks:4});
+    drawAxes(axis,w,h,{margin:m,maxX:xMax,maxY:maxY(),xTitle:fiscal?'재정자립도 2026 (%)':'기초수급 독거노인 인구 (명)',yTitle,xFormat:n=>num(Math.round(n)),yFormat:n=>num((fiscal||mode.startsWith('rate'))?Math.round(n*10)/10:Math.round(n)),xTicks:4,yTicks:4});
     const clipped=mode.startsWith('rate')&&!fiscal&&data.filter(d=>Number.isFinite(d[mode])&&d[mode]>maxRate).length;
     const zeroDongs=!fiscal&&(mode==='open'||mode==='rateOpen')?data.filter(d=>d.open===0):[];
     stateLabel.textContent=labels[mode]+(clipped?` · 위쪽 경계 초과 ${clipped}개, 선택값 표시`:'')+(zeroDongs.length?` · 0곳 ${zeroDongs.length}개 동 표시`:fiscal?' · 0–'+maxRate:'');
@@ -284,12 +289,12 @@ function scatterChart(host, fiscal=false,siteData={}) {
     tools.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.mode===mode)));
     show(selected);applyReveal();
   }
-  function setMode(next){if(!labels[next]||next===mode)return;const previous=mode;mode=next;clear(trailLayer);if(selected>=0&&svg){const d=data[selected];const sameUnits=fiscal||previous.startsWith('rate')===mode.startsWith('rate');if(sameUnits){const oldY=m.t+(1-d[previous]/maxY())*(h-m.t-m.b);line(trailLayer,px(d),oldY,px(d),py(d),{class:'scatter-trail'});}}draw();}
+  function setMode(next){if(!labels[next]||next===mode)return;const previous=mode;mode=next;clear(trailLayer);if(selected>=0&&svg){const d=data[selected];const sameUnits=fiscal||previous.startsWith('rate')===mode.startsWith('rate');if(sameUnits){const oldY=m.t+(1-yVal(d,previous)/maxY())*(h-m.t-m.b);line(trailLayer,px(d),oldY,px(d),py(d),{class:'scatter-trail'});}}draw();}
   function show(i){
     if(!svg)return;dots.forEach((n,j)=>{n.classList.toggle('is-picked',j===i);n.classList.toggle('is-dim',i>=0&&j!==i);n.setAttribute('r',j===i?7:(fiscal?6:4.4));});clear(labelLayer);
     if(i<0){detail.textContent=example?'점은 상태 전환을 확인하기 위한 예시입니다. 클릭·탭하거나 차트에서 좌우 방향키로 개별 값을 선택하세요.':'동별 자료를 표시했습니다. 클릭·탭하거나 차트에서 좌우 방향키로 개별 값을 선택하세요.';return;}
     const d=data[i];let xx=px(d)+10,anchor='start';if(xx>w-95){xx=px(d)-10;anchor='end';}text(labelLayer,xx,Math.max(31,py(d)-10),d.name,{'text-anchor':anchor,class:'scatter-label'});
-    if(fiscal)setDetail(detail,d.name,[`재정자립도 ${d.fiscal.toFixed(1)}%`,`전체 ${d.total.toFixed(1)}개 / 회원시설 제외 ${d.open.toFixed(1)}개 (1천 명당)`],example);
+    if(fiscal)setDetail(detail,d.name,[`재정자립도 ${d.fiscal.toFixed(1)}%`,`전체 ${d.rateTotal.toFixed(2)}개 / 회원시설 제외 ${d.rateOpen.toFixed(2)}개 (1천 명당)`],example);
     else setDetail(detail,d.name,[`기초수급 독거노인 인구 ${num(d.population)}명`,`전체 ${d.total}곳 / 회원시설 제외 ${d.open}곳`,`${labels[mode]} ${mode.startsWith('rate')?d[mode].toFixed(2):d[mode]}${mode.startsWith('rate')?'개':'곳'}`,d.registeredElderly!=null?`등록 노인 인구 ${num(d.registeredElderly)}명`:null].filter(Boolean),example);
   }
   build();

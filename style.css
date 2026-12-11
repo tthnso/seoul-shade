@@ -558,6 +558,10 @@ body{font-family:var(--sans);font-size:18px;line-height:1.8;background:#ddd4c3;c
 .calendar-day::after{content:attr(data-temperature);position:absolute;left:50%;bottom:calc(100% + 7px);z-index:6;width:max-content;max-width:180px;padding:6px 9px;border:1px solid #39443a;border-radius:0;background:#f8f5eb;color:#252a25;box-shadow:0 3px 10px #18221d30;font-size:11px;font-weight:600;line-height:1.25;white-space:nowrap;pointer-events:none;opacity:0;visibility:hidden;transform:translate(-50%,4px);transition:opacity .12s ease,transform .12s ease,visibility 0s linear .12s}
 .calendar-day:hover::after,.calendar-day:focus-visible::after{opacity:1;visibility:visible;transform:translate(-50%,0);transition-delay:0s}
 .calendar-day.blank{pointer-events:none}
+.chart-host[data-chart=heatline]>.chart-visual{position:relative}
+.chart-host[data-chart=heatline]>.chart-selection{position:absolute!important;width:1px!important;height:1px!important;min-height:0!important;max-height:1px!important;padding:0!important;margin:-1px!important;overflow:hidden!important;clip:rect(0,0,0,0)!important;white-space:nowrap!important;border:0!important}
+.heatline-tooltip{position:absolute;z-index:8;max-width:min(220px,calc(100% - 16px));padding:6px 9px;border:1px solid #39443a;border-radius:0;background:#f8f5eb;color:#252a25;box-shadow:0 3px 10px #18221d30;font-size:11px;font-weight:600;line-height:1.35;white-space:pre-line;pointer-events:none}
+.heatline-tooltip[hidden]{display:none}
 .heatline-legend{display:flex;align-items:center;flex-wrap:wrap;gap:10px 20px;font-size:11px;margin-bottom:8px;color:var(--muted,#697065)}
 .heatline-legend span{display:flex;align-items:center;gap:7px}
 .heatline-legend i{display:inline-block;width:23px;height:0;border-top:2px solid var(--heat,#b3472e)}
