@@ -291,9 +291,9 @@ body{font-family:var(--sans);font-size:18px;line-height:1.8;background:#ddd4c3;c
 .continuous-scene,.hero-background,.hero-sunlight,.hero-shade,.hero-sticky:after{display:none}
 .hero{height:160svh;background:transparent}
 .hero-sticky{background:transparent;isolation:auto}
-.hero-copy{position:absolute;inset:0;will-change:opacity}
-.hero-title{top:27%;left:7%;font-family:var(--sans);font-size:clamp(46px,6.3vw,92px);font-weight:760;letter-spacing:-.055em;line-height:1.22;color:#242823;text-shadow:none;opacity:calc(var(--hero-title)*var(--hero-copy-fade));transform:translateY(var(--hero-y))}
-.hero-deck{left:7%;top:55%;bottom:auto;max-width:590px;font-family:var(--sans);font-size:clamp(16px,1.4vw,20px);line-height:1.72;color:#2d322c;text-shadow:0 1px 12px #fff8e350;opacity:calc(var(--hero-title)*var(--hero-copy-fade));transform:none}
+.hero-copy{position:absolute;inset:0;display:flex;flex-direction:column;align-items:flex-start;gap:40px;padding:27svh 7% 0;will-change:opacity}
+.hero-title{position:relative;top:auto;left:auto;max-width:100%;margin:0;font-family:var(--sans);font-size:clamp(46px,6.3vw,92px);font-weight:760;letter-spacing:-.055em;line-height:1.22;color:#242823;text-shadow:none;opacity:calc(var(--hero-title)*var(--hero-copy-fade));transform:translateY(var(--hero-y))}
+.hero-deck{position:relative;left:auto;top:auto;bottom:auto;margin:0;max-width:590px;font-family:var(--sans);font-size:clamp(16px,1.4vw,20px);line-height:1.72;color:#2d322c;text-shadow:0 1px 12px #fff8e350;opacity:calc(var(--hero-title)*var(--hero-copy-fade));transform:translateY(var(--hero-y))}
 .hero-deck>br{display:none}
 .hero-context{display:block}
 .hero-turn{display:block;font-weight:700}
@@ -350,7 +350,7 @@ body{font-family:var(--sans);font-size:18px;line-height:1.8;background:#ddd4c3;c
 #shelter .policy-copy{border-color:#eee7d350}
 #shelter .section-title{font-size:clamp(36px,4.4vw,66px)}
 #enough{min-height:120svh;display:flex;align-items:center;padding-block:150px;color:#fff9ec}
-#enough .eyebrow{font-size:16px;font-weight:650;color:#f2dc9d;letter-spacing:.05em}
+#enough .eyebrow{font-size:clamp(24px,2.5vw,34px);font-weight:650;color:#f2dc9d;letter-spacing:.05em}
 .twist-lead{display:block;font-size:clamp(28px,3.2vw,46px);font-weight:550;margin-bottom:18px}
 .twist-question{display:block;font-weight:800;font-size:clamp(64px,9vw,130px);line-height:1.2;letter-spacing:-.06em;opacity:calc(.25 + var(--question-progress,.0)*.75);transform:translateY(calc((1 - var(--question-progress,0))*22px));text-shadow:0 2px 18px #10150e33}
 .twist-question:after{content:'';display:block;height:3px;background:#e7c773;transform:scaleX(var(--question-progress,0));transform-origin:left;margin-top:26px}
@@ -380,6 +380,7 @@ body{font-family:var(--sans);font-size:18px;line-height:1.8;background:#ddd4c3;c
   @media(max-width:1000px){.scrolly-layout{gap:30px}
   .section-inner,.photo-copy{width:calc(100% - 64px)}
   .hero-deck{max-width:55%}
+  .hero-copy{padding:27svh 6% 0}
   .world-person{width:78vw;right:-10%}
 }
   @media(max-width:720px){
@@ -391,9 +392,9 @@ body{font-family:var(--sans);font-size:18px;line-height:1.8;background:#ddd4c3;c
   .wordmark{font-size:16px}
   .topbar button{font-size:12px}
   .hero{height:150svh}
-  .hero-title{font-size:clamp(36px,9.4vw,60px);line-height:1.25;letter-spacing:-.045em}
-  .hero-title{top:29%;left:7%}
-  .hero-deck{top:46%;left:7%;max-width:83%;font-size:16px;line-height:1.75}
+  .hero-copy{padding:29svh 7% 0}
+  .hero-title{top:auto;left:auto;max-width:100%;margin:0;font-size:clamp(36px,9.4vw,60px);line-height:1.25;letter-spacing:-.045em}
+  .hero-deck{top:auto;left:auto;max-width:83%;margin:0;font-size:16px;line-height:1.75}
   .hero .scroll-cue{font-size:10px;bottom:22px}
   .world-person{width:148vw;max-width:none;right:-44%;bottom:0}
   .world-sun{background:radial-gradient(ellipse 37% 36% at 88% 13%,#fff 0%,#fffdf5 18%,#fff3c28a 42%,transparent 76%)}
@@ -430,7 +431,7 @@ body{font-family:var(--sans);font-size:18px;line-height:1.8;background:#ddd4c3;c
   #enough{min-height:110svh;padding-block:120px}
   .twist-lead{font-size:29px}
   .twist-question{font-size:clamp(52px,13.4vw,86px)}
-  #enough .eyebrow{font-size:13px}
+  #enough .eyebrow{font-size:clamp(24px,6vw,32px)}
   #access .photo-copy{padding-block:110px}
   #access .section-title{font-size:34px}
   .world-access{object-position:65% center}
