@@ -62,7 +62,6 @@ svg{display:block;max-width:100%}
 .hero .photo-credit{position:absolute;bottom:25px;right:30px;font-size:9px;color:#f7f1df}
 .hero-kicker{position:absolute;left:8%;top:32%;font-size:11px;letter-spacing:.2em;color:#f7f1df;opacity:var(--hero-title)}
 .wall-section{position:relative;isolation:isolate;padding:130px 0;background:var(--wall);overflow:clip}
-.wall-section:before{content:'';position:absolute;inset:0;z-index:-2;background-image:url('assets/wall-texture.jpg');background-size:1100px auto;background-position:40% center;opacity:.55;pointer-events:none;mix-blend-mode:multiply}
 .wall-section:after{content:'';position:absolute;inset:0;z-index:-1;background:radial-gradient(ellipse at 100% 0%,#fffffb 0%,#fffff8d9 9%,#fffbd77d 27%,transparent 62%);opacity:calc(var(--sun-strength,.25)*var(--glare-factor));pointer-events:none}
 .wall-section.sun-blast:after,#heat:after{background:radial-gradient(ellipse at 100% 0%,#fff 0%,#fffefbed 15%,#fffce8a8 34%,transparent 74%)}
 #toll{min-height:95svh;display:flex;align-items:center}

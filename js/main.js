@@ -1,156 +1,382 @@
-const root=document.documentElement,byId=id=>document.getElementById(id);
-const reduced=matchMedia('(prefers-reduced-motion: reduce)');
-const clamp=(v,a=0,b=1)=>Math.max(a,Math.min(b,v));
-const unit=(v,a,b)=>clamp((v-a)/Math.max(1e-6,b-a));
-const smooth=v=>{v=clamp(v);return v*v*(3-2*v);};
-const mix=(a,b,p)=>a+(b-a)*p;
-const controller=initCharts(siteData);
-const zeroDongRows=(siteData.dongs||[]).filter(d=>d.open===0);
-// #zero: 회원시설 제외 후 0곳인 동을 하나의 표로 (데이터 기반, 동 2개→통합 표).
-const zeroTableBody=document.querySelector('#zero-table tbody');
-if(zeroDongRows.length&&zeroTableBody){
- const fmt=n=>Number(n).toLocaleString('ko-KR');
- zeroTableBody.innerHTML=zeroDongRows
-  .slice().sort((a,b)=>(b.population||0)-(a.population||0))
-  .map(d=>`<tr><th scope="row">${d.name}</th><td>${d.gu||''}</td><td class="num">${fmt(d.population)}명</td><td class="num">${fmt(d.total)}곳</td><td class="num zero-cell">0곳</td></tr>`)
-  .join('');
-}
-const sections=Object.fromEntries(['opening','toll','people','body','housing','shelter','enough','shelter-map','access','zero','ending'].map(id=>[id,byId(id)]));
-const photo=byId('world-master-photo');
-const progress=byId('reading-progress'),toc=byId('toc-panel'),tocToggle=byId('toc-toggle');
-const calendarSection=byId('calendar'),calendarHost=byId('calendar-chart'),calendarNarrative=byId('calendar-narrative'),calendarTotal=byId('calendar-total');
-let pending=false,naturalW=1536,naturalH=1024;
-const set=(name,value)=>root.style.setProperty(name,typeof value==='number'?value.toFixed(4):value);
-function viewportProgress(el,startRatio=1){const rect=el.getBoundingClientRect(),start=innerHeight*startRatio,end=(innerHeight-rect.height)/2;return clamp((start-rect.top)/Math.max(1,start-end));}
-const revealObserver=new IntersectionObserver(entries=>entries.forEach(e=>{if(e.isIntersecting)e.target.classList.add('is-visible');}),{threshold:.08});
-// 벽 밖(사진 섹션)의 카피는 기존 페이드-업 reveal 유지.
-document.querySelectorAll('.photo-copy,.end-copy').forEach(el=>{el.classList.add('reveal');revealObserver.observe(el);});
+const root = document.documentElement;
+const byId = id => document.getElementById(id);
+const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
 
-/* 벽에 글씨가 한 글자씩 써지는 효과 ----------------------------------
-   벽지(.wall-section / .question-section / .editorial-note) 배경은 고정된 채,
-   스크롤 진행도에 비례해 텍스트가 글자 단위로 벽에 나타난다. */
-const writeTargets=[];
-function splitToChars(el){
- if(el.dataset.inkSplit)return;
- el.dataset.inkSplit='1';
- const walker=document.createTreeWalker(el,NodeFilter.SHOW_TEXT,null);
- const textNodes=[];let node;while(node=walker.nextNode())if(node.nodeValue.trim()!=='')textNodes.push(node);
- for(const tn of textNodes){
-  const frag=document.createDocumentFragment();
-  for(const ch of tn.nodeValue){
-   if(ch===' '||ch==='\n'||ch==='\t'){frag.appendChild(document.createTextNode(ch));continue;}
-   const s=document.createElement('span');s.className='ink-char';s.textContent=ch;frag.appendChild(s);
-  }
-  tn.parentNode.replaceChild(frag,tn);
- }
+const clamp = (value, min = 0, max = 1) => Math.max(min, Math.min(max, value));
+const unit = (value, start, end) => clamp((value - start) / Math.max(1e-6, end - start));
+const smooth = value => {
+  const progress = clamp(value);
+  return progress * progress * (3 - 2 * progress);
+};
+const mix = (start, end, progress) => start + (end - start) * progress;
+
+const controller = initCharts(siteData);
+const sections = Object.fromEntries(
+  ['opening', 'toll', 'people', 'body', 'housing', 'shelter', 'enough', 'shelter-map', 'access', 'zero', 'ending']
+    .map(id => [id, byId(id)])
+);
+
+const photo = byId('world-master-photo');
+const progressBar = byId('reading-progress');
+const toc = byId('toc-panel');
+const tocToggle = byId('toc-toggle');
+const calendarHost = byId('calendar-chart');
+let framePending = false;
+let naturalWidth = 1536;
+let naturalHeight = 1024;
+
+function setProperty(name, value) {
+  const formatted = typeof value === 'number' ? value.toFixed(4) : value;
+  root.style.setProperty(name, formatted);
 }
-// 옵션 A: 텍스트 전용 벽 섹션은 벽에 고정(sticky)된 채 글자가 써진다.
-const stickyWriteIds=new Set(['need','limits','finance-question','finance-reading']);
-document.querySelectorAll('.wall-section .narrative,.question-section .narrative,.editorial-note .narrative,#finance-reading .narrative').forEach(el=>{
- splitToChars(el);
- const chars=[...el.querySelectorAll('.ink-char')];
- if(!chars.length)return;
- el.classList.add('ink-write');
- const section=el.closest('section');
- const sticky=section&&stickyWriteIds.has(section.id);
- if(sticky)section.classList.add('ink-stage');
- writeTargets.push({el,chars,section,sticky});
+
+function viewportProgress(element, startRatio = 1) {
+  const rect = element.getBoundingClientRect();
+  const start = innerHeight * startRatio;
+  const end = (innerHeight - rect.height) / 2;
+  return clamp((start - rect.top) / Math.max(1, start - end));
+}
+
+function renderZeroShelterRows() {
+  const rows = (siteData.dongs || []).filter(dong => dong.open === 0);
+  const tbody = document.querySelector('#zero-table tbody');
+  if (!rows.length || !tbody) return;
+
+  const format = value => Number(value).toLocaleString('ko-KR');
+  tbody.innerHTML = rows
+    .slice()
+    .sort((a, b) => (b.population || 0) - (a.population || 0))
+    .map(dong => `
+      <tr>
+        <th scope="row">${dong.name}</th>
+        <td>${dong.gu || ''}</td>
+        <td class="num">${format(dong.population)}명</td>
+        <td class="num">${format(dong.total)}곳</td>
+        <td class="num zero-cell">0곳</td>
+      </tr>`)
+    .join('');
+}
+
+renderZeroShelterRows();
+
+const revealObserver = new IntersectionObserver(entries => {
+  entries.forEach(entry => {
+    if (entry.isIntersecting) entry.target.classList.add('is-visible');
+  });
+}, { threshold: 0.08 });
+
+document.querySelectorAll('.photo-copy, .end-copy').forEach(element => {
+  element.classList.add('reveal');
+  revealObserver.observe(element);
 });
-function updateInkWriting(){
- const vh=innerHeight;
- for(const t of writeTargets){
-  let progress;
-  if(t.sticky&&t.section){
-   // 섹션이 화면을 지나는 동안(상단이 vh*0.75 → -섹션여유) 글자가 써진다.
-   // narrative가 sticky로 멈춰 있으므로 '높이가 오르내리는' 느낌이 사라진다.
-   const r=t.section.getBoundingClientRect();
-   const span=r.height-vh*0.5;
-   progress=reduced.matches?1:clamp((vh*0.72-r.top)/Math.max(1,span));
-  }else{
-   const rect=t.el.getBoundingClientRect();
-   const start=vh*0.86,end=vh*0.3;
-   progress=reduced.matches?1:clamp((start-rect.top)/Math.max(1,start-end));
-  }
-  const shown=Math.round(progress*t.chars.length);
-  if(t.shown===shown)continue;t.shown=shown;
-  for(let i=0;i<t.chars.length;i++)t.chars[i].classList.toggle('is-inked',i<shown);
- }
-}
-function updateCamera(y,vh,intro){
- const mobile=innerWidth<=720;
- const wall={x:mobile?.58:.5,y:.48,z:1};
- const enter=smooth(unit(y,sections.body.offsetTop-vh*.2,sections.housing.offsetTop-vh*.2));
- const leave=smooth(unit(y,sections['shelter-map'].offsetTop-vh*.95,sections['shelter-map'].offsetTop-vh*.35));
- const home=enter*(1-leave);
- set('--home-opacity',home);
- const end=smooth(unit(y,sections.ending.offsetTop-vh*.55,sections.ending.offsetTop+vh*.45));
- let x=mix(.5,wall.x,intro),fy=mix(.5,wall.y,intro),zoom=mix(1,wall.z,intro);
- x=mix(x,.48,end);fy=mix(fy,.5,end);zoom=mix(zoom,1,end);
- const scale=Math.max(innerWidth/naturalW,vh/naturalH)*zoom;
- const tx=clamp(innerWidth*.5-naturalW*x*scale,innerWidth-naturalW*scale,0);
- const ty=clamp(vh*.5-naturalH*fy*scale,vh-naturalH*scale,0);
- set('--world-width',naturalW+'px');set('--world-height',naturalH+'px');set('--world-scale',scale);set('--world-x',tx.toFixed(2)+'px');set('--world-y',ty.toFixed(2)+'px');
-}
-function updateScene(){
- const vh=innerHeight,y=scrollY,hero=sections.opening;
- const hp=clamp((y-hero.offsetTop)/Math.max(1,hero.offsetHeight-vh));
- const travel=reduced.matches?(hp>.82?1:0):smooth(unit(hp,.12,.86));
- set('--world-master',travel);set('--alley-opacity',1-travel);
 
- const fade=1-travel;
- set('--hero-title',1);set('--hero-y','0px');set('--hero-copy-fade',fade);set('--scroll-cue-opacity',1-unit(hp,.03,.14));
- const heat=smooth(unit(y,sections.toll.offsetTop-vh,sections.people.offsetTop+vh*.25));
- set('--heat-level',reduced.matches?.45:mix(.18,1,heat));set('--burn-level',reduced.matches?.35:mix(.1,1,heat));
- const shadeIn=smooth(unit(y,sections.shelter.offsetTop-vh*.95,sections.shelter.offsetTop+vh*.2));
- const shadeOut=smooth(unit(y,sections['shelter-map'].offsetTop-vh*.95,sections['shelter-map'].offsetTop-vh*.35));
- const shade=shadeIn*(1-shadeOut);
- set('--shade-opacity',shade);set('--shade-left',(-15+149*shade).toFixed(2)+'%');set('--shade-middle',(-25+135*shade).toFixed(2)+'%');set('--shade-right',(-35+126*shade).toFixed(2)+'%');
- const personIn=smooth(unit(y,sections.body.offsetTop-vh*.65,sections.body.offsetTop+vh*.05));
- const personOut=smooth(unit(y,sections.housing.offsetTop-vh*.8,sections.housing.offsetTop-vh*.15));
- const person=personIn*(1-personOut);set('--person-opacity',person);set('--person-x',((1-personIn)*15-personOut*8).toFixed(2)+'vw');
- const accessIn=smooth(unit(y,sections.access.offsetTop-vh*.55,sections.access.offsetTop));
- const accessOut=smooth(unit(y,sections.zero.offsetTop-vh*.55,sections.zero.offsetTop));
- set('--access-opacity',accessIn*(1-accessOut));
- set('--question-progress',reduced.matches?1:smooth(unit(vh*.75-sections.enough.getBoundingClientRect().top,0,vh*.55)));
- // #toll의 주황 픽토그램 한 명이 #calendar로 넘어갈 때 아래로 추락하며 사라진다.
- // calendar의 첫 폭염칸이 붉게 칠해지는 타이밍과 맞물리게 진행도를 잡는다.
- updateCamera(y,vh,travel);
+// Split narrative text into individually revealable characters.
+const writeTargets = [];
+const stickyWriteIds = new Set(['need', 'limits', 'finance-question', 'finance-reading']);
+
+function splitIntoCharacters(element) {
+  if (element.dataset.inkSplit) return;
+  element.dataset.inkSplit = '1';
+
+  const walker = document.createTreeWalker(element, NodeFilter.SHOW_TEXT);
+  const textNodes = [];
+  let node;
+  while ((node = walker.nextNode())) {
+    if (node.nodeValue.trim()) textNodes.push(node);
+  }
+
+  textNodes.forEach(textNode => {
+    const fragment = document.createDocumentFragment();
+    for (const character of textNode.nodeValue) {
+      if (/\s/.test(character)) {
+        fragment.appendChild(document.createTextNode(character));
+        continue;
+      }
+
+      const span = document.createElement('span');
+      span.className = 'ink-char';
+      span.textContent = character;
+      fragment.appendChild(span);
+    }
+    textNode.parentNode.replaceChild(fragment, textNode);
+  });
 }
-function updateGroup(id,name){
- const group=byId(id),steps=[...group.querySelectorAll('.step')];if(!steps.length)return;
- const line=innerHeight*(innerWidth<=720?.78:.49);let active=steps[0];
- for(const step of steps)if(step.getBoundingClientRect().top<=line)active=step;
- steps.forEach(step=>step.classList.toggle('is-active',step===active));
- const mode=active.dataset.mode||'total',chart=group.querySelector('[data-chart]');
- const p=reduced.matches?1:(chart?viewportProgress(chart):0);
- if(name==='map')controller.update(name,p,{open:mode==='open',geojson:mapGeo});
- else if(name==='finance')controller.update(name,p,{open:mode==='open'});
- else controller.update(name,p,{mode});
+
+document.querySelectorAll(
+  '.wall-section .narrative, .question-section .narrative, .editorial-note .narrative, #finance-reading .narrative'
+).forEach(element => {
+  splitIntoCharacters(element);
+  const characters = [...element.querySelectorAll('.ink-char')];
+  if (!characters.length) return;
+
+  element.classList.add('ink-write');
+  const section = element.closest('section');
+  const sticky = section && stickyWriteIds.has(section.id);
+  if (sticky) section.classList.add('ink-stage');
+  writeTargets.push({ element, characters, section, sticky });
+});
+
+function updateInkWriting() {
+  for (const target of writeTargets) {
+    let progress;
+
+    if (target.sticky && target.section) {
+      const rect = target.section.getBoundingClientRect();
+      const span = rect.height - innerHeight * 0.5;
+      progress = reducedMotion.matches
+        ? 1
+        : clamp((innerHeight * 0.72 - rect.top) / Math.max(1, span));
+    } else {
+      const rect = target.element.getBoundingClientRect();
+      const start = innerHeight * 0.86;
+      const end = innerHeight * 0.3;
+      progress = reducedMotion.matches
+        ? 1
+        : clamp((start - rect.top) / Math.max(1, start - end));
+    }
+
+    const shown = Math.round(progress * target.characters.length);
+    if (target.shown === shown) continue;
+    target.shown = shown;
+    target.characters.forEach((character, index) => {
+      character.classList.toggle('is-inked', index < shown);
+    });
+  }
 }
-function updateCalendar(){
- if(!calendarHost)return;
- const cp=reduced.matches?1:viewportProgress(calendarHost,.8);
- controller.update('calendar',cp,{});
- // 달력이 거의 다 칠해진 뒤(0.9→1)에야 "15일" 총계를 띄운다.
- set('--calendar-done',reduced.matches?1:smooth(unit(cp,.96,1)));
+
+function updateCamera(scrollY, viewportHeight, introProgress) {
+  const mobile = innerWidth <= 720;
+  const wall = { x: mobile ? 0.58 : 0.5, y: 0.48, zoom: 1 };
+  const enter = smooth(unit(
+    scrollY,
+    sections.body.offsetTop - viewportHeight * 0.2,
+    sections.housing.offsetTop - viewportHeight * 0.2
+  ));
+  const leave = smooth(unit(
+    scrollY,
+    sections['shelter-map'].offsetTop - viewportHeight * 0.95,
+    sections['shelter-map'].offsetTop - viewportHeight * 0.35
+  ));
+  setProperty('--home-opacity', enter * (1 - leave));
+
+  const ending = smooth(unit(
+    scrollY,
+    sections.ending.offsetTop - viewportHeight * 0.55,
+    sections.ending.offsetTop + viewportHeight * 0.45
+  ));
+  const focusX = mix(mix(0.5, wall.x, introProgress), 0.48, ending);
+  const focusY = mix(mix(0.5, wall.y, introProgress), 0.5, ending);
+  const zoom = mix(mix(1, wall.zoom, introProgress), 1, ending);
+  const scale = Math.max(innerWidth / naturalWidth, viewportHeight / naturalHeight) * zoom;
+  const x = clamp(innerWidth * 0.5 - naturalWidth * focusX * scale, innerWidth - naturalWidth * scale, 0);
+  const y = clamp(viewportHeight * 0.5 - naturalHeight * focusY * scale, viewportHeight - naturalHeight * scale, 0);
+
+  setProperty('--world-width', `${naturalWidth}px`);
+  setProperty('--world-height', `${naturalHeight}px`);
+  setProperty('--world-scale', scale);
+  setProperty('--world-x', `${x.toFixed(2)}px`);
+  setProperty('--world-y', `${y.toFixed(2)}px`);
 }
-function frame(){
- pending=false;updateScene();updateInkWriting();
- if(progress)progress.style.width=(clamp(scrollY/Math.max(1,document.documentElement.scrollHeight-innerHeight))*100)+'%';
- for(const name of ['heatline','donuts','multiples','financeTable','ward','waffle']){
-  const el=document.querySelector(`[data-chart="${name}"]`);if(!el)continue;
-  const p=viewportProgress(el,name==='heatline'?.8:1);
-  controller.update(name,reduced.matches?1:p,{});
- }
- updateCalendar();
- updateGroup('shelter-map','map');updateGroup('distribution','scatter');updateGroup('finance','finance');
+
+function updateScene() {
+  const viewportHeight = innerHeight;
+  const scrollY = window.scrollY;
+  const opening = sections.opening;
+  const heroProgress = clamp(
+    (scrollY - opening.offsetTop) / Math.max(1, opening.offsetHeight - viewportHeight)
+  );
+  const introProgress = reducedMotion.matches
+    ? (heroProgress > 0.82 ? 1 : 0)
+    : smooth(unit(heroProgress, 0.12, 0.86));
+
+  setProperty('--world-master', introProgress);
+  setProperty('--alley-opacity', 1 - introProgress);
+  setProperty('--hero-title', 1);
+  setProperty('--hero-y', '0px');
+  setProperty('--hero-copy-fade', 1 - introProgress);
+  setProperty('--scroll-cue-opacity', 1 - unit(heroProgress, 0.03, 0.14));
+
+  const heat = smooth(unit(
+    scrollY,
+    sections.toll.offsetTop - viewportHeight,
+    sections.people.offsetTop + viewportHeight * 0.25
+  ));
+  setProperty('--heat-level', reducedMotion.matches ? 0.45 : mix(0.18, 1, heat));
+  setProperty('--burn-level', reducedMotion.matches ? 0.35 : mix(0.1, 1, heat));
+
+  const shadeIn = smooth(unit(
+    scrollY,
+    sections.shelter.offsetTop - viewportHeight * 0.95,
+    sections.shelter.offsetTop + viewportHeight * 0.2
+  ));
+  const shadeOut = smooth(unit(
+    scrollY,
+    sections['shelter-map'].offsetTop - viewportHeight * 0.95,
+    sections['shelter-map'].offsetTop - viewportHeight * 0.35
+  ));
+  const shade = shadeIn * (1 - shadeOut);
+  setProperty('--shade-opacity', shade);
+  setProperty('--shade-left', `${(-15 + 149 * shade).toFixed(2)}%`);
+  setProperty('--shade-middle', `${(-25 + 135 * shade).toFixed(2)}%`);
+  setProperty('--shade-right', `${(-35 + 126 * shade).toFixed(2)}%`);
+
+  const personIn = smooth(unit(
+    scrollY,
+    sections.body.offsetTop - viewportHeight * 0.65,
+    sections.body.offsetTop + viewportHeight * 0.05
+  ));
+  const personOut = smooth(unit(
+    scrollY,
+    sections.housing.offsetTop - viewportHeight * 0.8,
+    sections.housing.offsetTop - viewportHeight * 0.15
+  ));
+  setProperty('--person-opacity', personIn * (1 - personOut));
+  setProperty('--person-x', `${((1 - personIn) * 15 - personOut * 8).toFixed(2)}vw`);
+
+  const accessIn = smooth(unit(
+    scrollY,
+    sections.access.offsetTop - viewportHeight * 0.55,
+    sections.access.offsetTop
+  ));
+  const accessOut = smooth(unit(
+    scrollY,
+    sections.zero.offsetTop - viewportHeight * 0.55,
+    sections.zero.offsetTop
+  ));
+  setProperty('--access-opacity', accessIn * (1 - accessOut));
+  setProperty(
+    '--question-progress',
+    reducedMotion.matches
+      ? 1
+      : smooth(unit(viewportHeight * 0.75 - sections.enough.getBoundingClientRect().top, 0, viewportHeight * 0.55))
+  );
+
+  updateCamera(scrollY, viewportHeight, introProgress);
 }
-function schedule(){if(!pending){pending=true;requestAnimationFrame(frame);}}
-addEventListener('scroll',schedule,{passive:true});addEventListener('resize',()=>{controller.redrawAll();schedule();},{passive:true});reduced.addEventListener('change',schedule);
-photo?.addEventListener('load',()=>{naturalW=photo.naturalWidth;naturalH=photo.naturalHeight;schedule();});
-if(photo?.complete&&photo.naturalWidth){naturalW=photo.naturalWidth;naturalH=photo.naturalHeight;}
-tocToggle?.addEventListener('click',()=>{const open=toc?.hidden??true;if(toc)toc.hidden=!open;tocToggle.setAttribute('aria-expanded',String(open));});
-toc?.querySelectorAll('a').forEach(a=>a.addEventListener('click',()=>{toc.hidden=true;tocToggle?.setAttribute('aria-expanded','false');}));
-addEventListener('keydown',e=>{if(e.key==='Escape'&&toc&&!toc.hidden){toc.hidden=true;tocToggle?.setAttribute('aria-expanded','false');tocToggle?.focus();}});
-const pictograms=byId('patient-pictograms');if(pictograms)pictograms.innerHTML=Array.from({length:14},()=>'<svg viewBox="0 0 24 46" aria-hidden="true"><circle cx="12" cy="6" r="4" fill="currentColor"/><path d="M7 15Q12 11 17 15L20 28M7 15L4 28M8 16V31L7 43M16 16V31L17 43M8 29H16" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round"/></svg>').join('');
-if('fonts'in document)document.fonts.ready.then(()=>{controller.redrawAll();schedule();});schedule();
+
+function updateGroup(id, name) {
+  const group = byId(id);
+  if (!group) return;
+
+  const steps = [...group.querySelectorAll('.step')];
+  if (!steps.length) return;
+
+  const activeLine = innerHeight * (innerWidth <= 720 ? 0.78 : 0.49);
+  let activeStep = steps[0];
+  steps.forEach(step => {
+    if (step.getBoundingClientRect().top <= activeLine) activeStep = step;
+  });
+  steps.forEach(step => step.classList.toggle('is-active', step === activeStep));
+
+  const mode = activeStep.dataset.mode || 'total';
+  const chart = group.querySelector('[data-chart]');
+  const progress = reducedMotion.matches ? 1 : (chart ? viewportProgress(chart) : 0);
+
+  if (name === 'map') {
+    controller.update(name, progress, { open: mode === 'open', geojson: mapGeo });
+  } else if (name === 'finance') {
+    controller.update(name, progress, { open: mode === 'open' });
+  } else {
+    controller.update(name, progress, { mode });
+  }
+}
+
+function updateCalendar() {
+  if (!calendarHost) return;
+  const progress = reducedMotion.matches ? 1 : viewportProgress(calendarHost, 0.8);
+  controller.update('calendar', progress, {});
+  setProperty('--calendar-done', reducedMotion.matches ? 1 : smooth(unit(progress, 0.96, 1)));
+}
+
+function renderFrame() {
+  framePending = false;
+  updateScene();
+  updateInkWriting();
+
+  if (progressBar) {
+    const total = Math.max(1, document.documentElement.scrollHeight - innerHeight);
+    progressBar.style.width = `${clamp(window.scrollY / total) * 100}%`;
+  }
+
+  for (const name of ['heatline', 'donuts', 'multiples', 'financeTable', 'ward', 'waffle']) {
+    const chart = document.querySelector(`[data-chart="${name}"]`);
+    if (!chart) continue;
+    const progress = viewportProgress(chart, name === 'heatline' ? 0.8 : 1);
+    controller.update(name, reducedMotion.matches ? 1 : progress, {});
+  }
+
+  updateCalendar();
+  updateGroup('shelter-map', 'map');
+  updateGroup('distribution', 'scatter');
+  updateGroup('finance', 'finance');
+}
+
+function scheduleFrame() {
+  if (framePending) return;
+  framePending = true;
+  requestAnimationFrame(renderFrame);
+}
+
+function setupNavigation() {
+  tocToggle?.addEventListener('click', () => {
+    const open = toc?.hidden ?? true;
+    if (toc) toc.hidden = !open;
+    tocToggle.setAttribute('aria-expanded', String(open));
+  });
+
+  toc?.querySelectorAll('a').forEach(link => {
+    link.addEventListener('click', () => {
+      toc.hidden = true;
+      tocToggle?.setAttribute('aria-expanded', 'false');
+    });
+  });
+
+  addEventListener('keydown', event => {
+    if (event.key !== 'Escape' || !toc || toc.hidden) return;
+    toc.hidden = true;
+    tocToggle?.setAttribute('aria-expanded', 'false');
+    tocToggle?.focus();
+  });
+}
+
+function renderPatientPictograms() {
+  const container = byId('patient-pictograms');
+  if (!container) return;
+
+  container.innerHTML = Array.from({ length: 14 }, () => `
+    <svg viewBox="0 0 24 46" aria-hidden="true">
+      <circle cx="12" cy="6" r="4" fill="currentColor" />
+      <path d="M7 15Q12 11 17 15L20 28M7 15L4 28M8 16V31L7 43M16 16V31L17 43M8 29H16"
+        fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" />
+    </svg>`).join('');
+}
+
+setupNavigation();
+renderPatientPictograms();
+
+addEventListener('scroll', scheduleFrame, { passive: true });
+addEventListener('resize', () => {
+  controller.redrawAll();
+  scheduleFrame();
+}, { passive: true });
+reducedMotion.addEventListener('change', scheduleFrame);
+
+photo?.addEventListener('load', () => {
+  naturalWidth = photo.naturalWidth;
+  naturalHeight = photo.naturalHeight;
+  scheduleFrame();
+});
+
+if (photo?.complete && photo.naturalWidth) {
+  naturalWidth = photo.naturalWidth;
+  naturalHeight = photo.naturalHeight;
+}
+
+if ('fonts' in document) {
+  document.fonts.ready.then(() => {
+    controller.redrawAll();
+    scheduleFrame();
+  });
+}
+
+scheduleFrame();
