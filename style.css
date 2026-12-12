@@ -34,7 +34,6 @@ svg{display:block;max-width:100%}
 .prototype-badge,.draft-badge{font-size:10px;letter-spacing:.06em;color:#6b715f;border:1px solid #93967c66;padding:3px 7px}
 .reading-track{position:absolute;inset:auto 0 -1px;height:2px;background:transparent}
 #reading-progress{height:2px;width:0;background:var(--shelter)}
-.topbar:has(+.toc-panel[hidden]){}
 .toc-panel,#toc-panel{position:fixed;top:var(--header);right:28px;width:min(400px,calc(100vw - 32px));z-index:99;padding:28px;background:#f4f1e7;box-shadow:0 18px 50px #182c2924;border:1px solid var(--line);max-height:calc(100svh - 100px);overflow:auto}
 #toc-panel[hidden]{display:none}
 #toc-panel a{display:block;text-decoration:none;font-size:14px;padding:9px 0;border-bottom:1px solid var(--line)}
@@ -50,7 +49,6 @@ svg{display:block;max-width:100%}
 .pull-quote{font-family:var(--serif);font-size:clamp(26px,3.8vw,46px);line-height:1.8;letter-spacing:-.045em;max-width:800px}
 .section-inner{width:min(1248px,calc(100% - 112px));margin:auto;position:relative;z-index:2}
 .narrative{max-width:790px}
-.narrative strong,.step strong{font-weight:600}
 .narrative+.chart-wrap,[data-chart]{margin-top:45px}
 .hero{position:relative;background:#c7bc9e}
 .hero-sticky{height:100svh;position:sticky;top:0;overflow:hidden;isolation:isolate}
@@ -109,14 +107,14 @@ svg{display:block;max-width:100%}
 .scrolly-layout{width:min(1320px,calc(100% - 80px));margin:auto;display:grid;grid-template-columns:minmax(230px,.8fr) minmax(0,1.65fr);gap:58px;align-items:start}
 .chart-stage{grid-column:2;grid-row:1;position:sticky;top:95px;margin:0;min-height:520px;max-height:calc(100svh - 120px);align-self:start;background:#efede3b8;padding:20px 15px 8px}
 .steps{grid-column:1;grid-row:1;min-width:0}
-.step{min-height:85svh;display:flex;flex-direction:column;justify-content:center;padding:70px 0;opacity:.33;transition:opacity .4s}
+.step{min-height:90svh;display:flex;flex-direction:column;justify-content:center;padding:70px 0;opacity:.33;transition:opacity .4s}
 .step.is-active{opacity:1}
-.step h2,.step h3{font-family:var(--serif);font-size:clamp(25px,2.5vw,37px);line-height:1.65;letter-spacing:-.05em}
-.step p{font-size:15px;line-height:2;margin-top:22px}
-.step .eyebrow{font-size:10px;margin-bottom:17px;margin-top:0}
-.step .caption{font-size:11px;line-height:1.9}
+.step h2,.step h3{font-family:var(--serif);font-size:clamp(32px,3vw,45px);line-height:1.65;letter-spacing:-.05em}
+.step p{font-size:24px;line-height:1.95;margin-top:22px}
+.step .eyebrow{font-size:14px;margin-bottom:17px;margin-top:0}
+.step .caption{font-size:14px;line-height:1.9}
 .step .stat{font-family:var(--sans);font-size:38px}
-.step--comparison{min-height:100svh}
+.step--comparison{min-height:110svh}
 .step [data-chart=multiples]{margin-top:25px;max-width:100%}
 .scrolly-group [data-chart] svg{overflow:visible}
 #shelter-map .chart-stage{background:#e6e5da}
@@ -197,16 +195,16 @@ svg{display:block;max-width:100%}
   #access .photo-backdrop{object-position:70% center}
   #access .photo-overlay{background:linear-gradient(90deg,#13201cbd,#13201c3d 90%)}
   .shade-section,.question-section,.pause-section{padding:110px 0}
-  .shade-section:after{inset-left:95%}
+  .shade-section:after{left:95%}
   .scrolly-group{padding:0 0 50px}
   .scrolly-layout{display:flex;flex-direction:column;gap:0;width:100%}
   .chart-stage{position:sticky;top:55px;min-height:340px;height:49svh;max-height:460px;width:100%;z-index:5;background:#eceadf!important;padding:20px 12px 8px;border-bottom:1px solid #7b82682e;box-shadow:0 12px 20px #263a2b05}
   .steps{width:100%;padding-inline:24px}
-  .step{min-height:72svh;padding:38px 0 60px;justify-content:center;opacity:.4}
-  .step h2,.step h3{font-size:26px;max-width:500px}
-  .step p{font-size:14px;line-height:1.95}
-  .step .eyebrow{font-size:9px}
-  .step--comparison{min-height:90svh}
+  .step{min-height:82svh;padding:38px 0 60px;justify-content:center;opacity:.4}
+  .step h2,.step h3{font-size:29px;max-width:500px}
+  .step p{font-size:16px;line-height:1.95}
+  .step .eyebrow,.step .caption{font-size:11px}
+  .step--comparison{min-height:110svh}
   .step--comparison [data-chart]{margin-top:20px}
   .zero-grid,.case-grid{grid-template-columns:1fr;gap:15px}
   .zero-chips,.district-chips{gap:6px}
@@ -265,7 +263,7 @@ svg{display:block;max-width:100%}
   .shadow-return img{height:34svh;object-position:80% bottom}
   .end-photo img{height:33svh}
   .wall-section [data-chart=calendar],.wall-section [data-chart=donuts]{height:auto;max-height:none;overflow:visible}
-  .step--comparison{padding-block:45px;min-height:95svh}
+  .step--comparison{padding-block:45px;min-height:110svh}
 }
 :root{--sans:'Pretendard Variable','Malgun Gothic',sans-serif;--serif:var(--sans);--ink:#252a25;--muted:#454d42;--heat:#b63e27;--shelter:#2a4942;--glare-factor:0;--world-width:1672px;--world-height:941px;--world-scale:1;--world-x:0px;--world-y:0px;--world-master:0;--alley-opacity:1;--heat-level:0;--burn-level:0;--shade-opacity:0;--shade-left:-15%;--shade-middle:-25%;--shade-right:-35%;--person-opacity:0;--person-x:10vw;--access-opacity:0;--hero-title:1;--hero-y:0px;--hero-copy-fade:1;--intro-flare:0;--calendar-done:0}
 html{scroll-padding-top:88px}
@@ -324,12 +322,7 @@ body{font-family:var(--sans);font-size:18px;line-height:1.8;background:#ddd4c3;c
 .chart-stage,#shelter-map .chart-stage{background:transparent}
 .scrolly-group .chart-stage{position:sticky;top:95px;z-index:4;align-self:start}
 .scrolly-layout{gap:70px}
-.step{min-height:90svh}
-.step h2{font-size:clamp(29px,2.7vw,40px)}
-.step p{font-size:17px;line-height:1.85}
-.step .eyebrow,.step .caption{font-size:12px}
 .step .stat{font-size:52px;font-weight:650}
-.step--comparison{min-height:110svh}
 .step strong,.narrative strong{font-weight:700}
 #body,#housing,#shelter,#enough,#access{background:transparent;isolation:auto}
 .photo-section>.photo-backdrop,.photo-section>.photo-overlay{display:none}
@@ -407,9 +400,6 @@ body{font-family:var(--sans);font-size:18px;line-height:1.8;background:#ddd4c3;c
   .scrolly-group .chart-stage{top:55px;height:52svh;min-height:385px;max-height:490px;padding:14px 12px 8px;background:linear-gradient(115deg,#efe9dcec,#efe9dce6)!important;backdrop-filter:blur(5px)}
   .steps{padding-inline:23px}
   .step{min-height:82svh}
-  .step p{font-size:16px}
-  .step h2{font-size:29px}
-  .step .eyebrow,.step .caption{font-size:11px}
   .step .stat{font-size:44px}
   .chart-stage .chart-data-note{font-size:10px!important;line-height:1.4!important}
   .chart-stage .chart-tools button{font-size:10px;padding:6px 7px}
@@ -754,10 +744,6 @@ body{font-family:var(--sans);font-size:18px;line-height:1.8;background:#ddd4c3;c
 .lede{font-size:clamp(20px,1.7vw,25px);line-height:1.8;max-width:780px}
 .caption{font-size:13px;line-height:1.85}
 .eyebrow{font-size:13px}
-.step p{font-size:18px;line-height:1.9}
-.step .eyebrow{font-size:13px}
-.step .caption{font-size:13px}
-.step h2,.step h3{font-size:clamp(30px,2.8vw,42px)}
 
 /* --- 4.4 차트 내부 라벨/축/범례 확대 및 진하게 --- */
 .article-chart text{font-size:13px}
@@ -792,9 +778,6 @@ body{font-family:var(--sans);font-size:18px;line-height:1.8;background:#ddd4c3;c
 .eyebrow{font-size:14px;letter-spacing:.09em;font-weight:600}
 .caption{font-size:14px;line-height:1.85}
 .section-title{font-size:clamp(36px,3.9vw,58px);line-height:1.34}
-.step p{font-size:19px;line-height:1.95}
-.step .eyebrow,.step .caption{font-size:14px}
-.step h2,.step h3{font-size:clamp(32px,3vw,45px)}
 .two-copy .copy,.ward-facts .copy{font-size:19px}
 
 /* --- 5.2 벽 위 텍스트 대비 통일 (잉크색/행간 한 규칙으로) -------------
@@ -1038,16 +1021,18 @@ body{font-family:var(--sans);font-size:18px;line-height:1.8;background:#ddd4c3;c
   #people .narrative{grid-column:1;grid-row:1;margin:0}
   #people .chart-host.donut-host{grid-column:2;grid-row:1/span 2;max-width:620px;margin:0}
   #people .two-copy{grid-column:1;grid-row:2;grid-template-columns:1fr;gap:18px;margin:0;align-self:start}
-  /* #quartiles: 표를 작게 줄여 오른쪽에, 서술 텍스트는 왼쪽에 수평 배치 */
-  #quartiles .section-inner{display:grid;grid-template-columns:minmax(300px,.8fr) minmax(0,1.2fr);column-gap:44px;align-items:center}
+  /* Keep the same table beside all three scrolling comparison passages. */
+  #quartiles .section-inner{display:grid;grid-template-columns:minmax(300px,.8fr) minmax(0,1.2fr);column-gap:44px;align-items:start}
+  #quartiles .quartiles-copy{grid-column:1;grid-row:1;min-width:0}
+  #quartiles .quartiles-step{min-height:85svh;display:flex;flex-direction:column;justify-content:center;padding-block:60px}
   #quartiles .narrative{grid-column:1;margin:0}
   /* 제목·문단이 어절 중간에서 쪼개지지 않게, 제목은 한 줄에 들어오도록 살짝 축소 */
   #quartiles .narrative .section-title,#quartiles .narrative .lede{word-break:keep-all;overflow-wrap:break-word}
   #quartiles .narrative .section-title{font-size:clamp(30px,3vw,44px)}
-  #quartiles .chart-host.table-host{grid-column:2;max-width:none;margin:0}
+  #quartiles .chart-host.table-host{grid-column:2;grid-row:1;position:sticky;top:calc(var(--header) + 32px);align-self:start;max-width:none;max-height:calc(100svh - var(--header) - 64px);overflow:auto;margin:0;transform:none}
   #quartiles .finance-table-wrap{max-width:640px;margin-inline:auto}
-  #quartiles .finance-table{font-size:13px;table-layout:fixed;min-width:620px;max-width:640px}
-  #quartiles .finance-table th{font-size:12px}
+  #quartiles .finance-table{font-size:20px;table-layout:fixed;min-width:620px;max-width:640px}
+  #quartiles .finance-table th{font-size:15px}
   #quartiles .finance-table th,#quartiles .finance-table td{padding:9px 6px}
   #quartiles .finance-table th:first-child,#quartiles .finance-table td:first-child{width:16%}
   #quartiles .finance-table th:nth-child(2),#quartiles .finance-table td:nth-child(2){width:9%}
@@ -1058,6 +1043,10 @@ body{font-family:var(--sans);font-size:18px;line-height:1.8;background:#ddd4c3;c
   #quartiles .finance-table .finance-cellbar{min-width:0}
 }
 @media(max-width:720px){
+  #quartiles .section-inner{display:flex;flex-direction:column}
+  #quartiles .chart-host.table-host{order:-1;position:sticky;top:calc(var(--header) + 12px);z-index:5;width:100%;max-height:45svh;overflow:auto;margin:0;transform:none;padding:16px 12px}
+  #quartiles .quartiles-copy{min-width:0;width:100%}
+  #quartiles .quartiles-step{min-height:65svh;display:flex;flex-direction:column;justify-content:center;padding-block:40px}
   #quartiles .finance-table-wrap{max-width:100%;margin-inline:0}
   #quartiles .finance-table{font-size:12px;table-layout:auto;min-width:0;max-width:100%}
   #quartiles .finance-table th{font-size:11px}
@@ -1073,5 +1062,63 @@ body{font-family:var(--sans);font-size:18px;line-height:1.8;background:#ddd4c3;c
     scroll-snap-align:start;
     scroll-snap-stop:normal;
     scroll-margin-top:var(--header,56px);
+  }
+}
+
+.hbar-stack-track {
+  position: relative;
+  height: 28px;
+  margin: 10px 0 14px;
+  overflow: hidden;
+  border-radius: 4px;
+  background: #0000000d;
+}
+
+.hbar-stack-segment {
+  position: absolute;
+  top: 0;
+  left: var(--x);
+  width: var(--w);
+  height: 100%;
+  background: var(--c);
+  transform: scaleX(0);
+  transform-origin: left center;
+}
+
+.hbar-stack-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 18px;
+  font-size: 14px;
+  line-height: 1.8;
+}
+
+.hbar-stack-legend span {
+  white-space: nowrap;
+}
+
+.hbar-stack-legend i {
+  display: inline-block;
+  width: 10px;
+  height: 10px;
+  margin-right: 6px;
+  background: var(--c);
+}
+
+.hbar-stack-total {
+  margin-top: 12px;
+  font-size: 15px;
+  font-weight: 600;
+}
+
+@media (max-width: 720px) {
+  .hbar-stack-track {
+    height: 24px;
+  }
+
+  .hbar-stack-legend {
+    flex-direction: column;
+    gap: 2px;
+    font-size: 13px;
   }
 }
