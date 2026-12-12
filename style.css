@@ -1067,22 +1067,29 @@ body{font-family:var(--sans);font-size:18px;line-height:1.8;background:#ddd4c3;c
 
 .hbar-stack-track {
   position: relative;
+  display: flex;
+  width: 100%;
   height: 28px;
-  margin: 10px 0 14px;
+  margin: 10px 0 4px;
   overflow: hidden;
   border-radius: 4px;
   background: #0000000d;
 }
 
 .hbar-stack-segment {
-  position: absolute;
-  top: 0;
-  left: var(--x);
-  width: var(--w);
+  display: block;
+  flex: 0 0 var(--w);
   height: 100%;
   background: var(--c);
-  transform: scaleX(0);
-  transform-origin: left center;
+}
+
+.hbar-stack-axis {
+  display: flex;
+  justify-content: space-between;
+  margin-bottom: 14px;
+  font-size: 12px;
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
 }
 
 .hbar-stack-legend {
@@ -1103,12 +1110,6 @@ body{font-family:var(--sans);font-size:18px;line-height:1.8;background:#ddd4c3;c
   height: 10px;
   margin-right: 6px;
   background: var(--c);
-}
-
-.hbar-stack-total {
-  margin-top: 12px;
-  font-size: 15px;
-  font-weight: 600;
 }
 
 @media (max-width: 720px) {

@@ -173,56 +173,115 @@ function heatlineChart(host,siteData={}) {
   return {update(p){pNow=p;apply();},resize:build};
 }
 
-function donutsChart(host,siteData={}) {
-  // A안: 도넛(비율 파이) → 수평 막대 비교. "폭염이 특정 집단·장소에 쏠려 닿는다"는
-  // 불균형을 막대 길이로 직접 읽히게 하고, 스크롤 진행에 따라 왼→오로 그려지게 한다.
-  const summary=siteData.healthSummary;
-  const actual=summary?.scope==='전국'&&summary.cases>0;
-  const total=actual?summary.cases:100;
-  const elderly=actual?summary.elderly65Plus:63;
-  const home=actual?summary.home:20;
-  const roadside=actual?summary.roadside:27;
-  const other=actual?summary.otherPlaces:53;
-  const WARN='#c0472b',SUN='#d79a24',MUTE='#9aa394';
-  const groups=[
-    {name:'연령별 발생',rows:[
-      {label:actual?'65세 이상':'65세 이상 예시',count:elderly,color:WARN,emphasis:true},
-      {label:actual?'65세 미만':'그 외 연령 예시',count:total-elderly,color:MUTE},
-    ]},
-    {name:'증상 발생 장소',rows:[
-      {label:'길가',count:roadside,color:WARN,emphasis:true},
-      {label:'집',count:home,color:SUN,emphasis:true},
-      {label:'그 외 장소',count:other,color:MUTE},
-    ]},
-  ];
-  const maxCount=Math.max(...groups.flatMap(g=>g.rows.map(r=>r.count)));
-  const {box,detail}=shell(host,!actual,actual?`출처: 질병관리청 전국 온열질환 발생통계 · 증상발생일 ${summary.periodStart}–${summary.periodEnd} · N=${num(total)}명`:'인터랙션 예시 · 전국 요약자료 연결 전');
+function donutsChart(host, siteData = {}) {
+  const summary = siteData.healthSummary;
+  const actual = summary?.scope === '전국' && summary.cases > 0;
+
+  const total = actual ? summary.cases : 100;
+  const elderly = actual ? summary.elderly65Plus : 63;
+  const home = actual ? summary.home : 20;
+  const roadside = actual ? summary.roadside : 27;
+  const other = actual ? summary.otherPlaces : 53;
+
+  const WARN = '#c0472b';
+  const SUN = '#d79a24';
+  const MUTE = '#9aa394';
+
+  const { box, detail } = shell(
+    host,
+    !actual,
+    actual
+      ? `출처: 질병관리청 전국 온열질환 발생통계 · 증상발생일 ${summary.periodStart}–${summary.periodEnd} · N=${num(total)}명`
+      : '인터랙션 예시 · 전국 요약자료 연결 전'
+  );
+
   detail.remove();
-  const barHtml=groups.map(g=>{
-    const rowsHtml=g.rows.map(r=>{
-      const ratio=r.count/total,len=r.count/maxCount;
-      return `<div class="hbar-row${r.emphasis?' is-emphasis':''}" style="--w:${(len*100).toFixed(2)}%;--c:${r.color}" data-len="${len.toFixed(4)}">`+
-        `<span class="hbar-label">${r.label}</span>`+
-        `<span class="hbar-track"><span class="hbar-fill"></span></span>`+
-        `<span class="hbar-value"><strong>${num(r.count)}</strong>명 · ${(ratio*100).toFixed(1)}%</span>`+
-      `</div>`;
-    }).join('');
-    return `<div class="hbar-group"><h4>${g.name}</h4>${rowsHtml}</div>`;
-  }).join('');
-  box.innerHTML=`<div class="hbar-wrap" role="img" aria-label="전국 온열질환자 ${num(total)}명 중 65세 이상 ${num(elderly)}명(${(elderly/total*100).toFixed(1)}퍼센트), 길가 ${num(roadside)}명, 집 ${num(home)}명, 그 외 ${num(other)}명">${barHtml}</div>`;
-  const rows=[...box.querySelectorAll('.hbar-row')];
-  function apply(p){
-    const prog=reduceMotion()?1:clamp(p);
-    rows.forEach((row,i)=>{
-      // 막대마다 조금씩 시차를 두고 왼→오로 채워진다.
-      const start=i*0.08,local=clamp((prog-start)/0.72);
-      const fill=row.querySelector('.hbar-fill');
-      fill.style.transform=`scaleX(${local})`;
-      row.querySelector('.hbar-value').style.opacity=String(clamp((local-0.35)/0.4));
+
+  const ageRows = [
+    {
+      label: actual ? '65세 이상' : '65세 이상 예시',
+      count: elderly,
+      color: WARN,
+    },
+    {
+      label: actual ? '65세 미만' : '그 외 연령 예시',
+      count: total - elderly,
+      color: MUTE,
+    },
+  ];
+
+  box.innerHTML = `
+    <div class="hbar-wrap">
+      <div class="hbar-group">
+        <h4>연령별 발생</h4>
+        ${ageRows.map(row => `
+          <div class="hbar-row">
+            <span class="hbar-label">${row.label}</span>
+            <span class="hbar-track">
+              <span
+                class="hbar-fill"
+                style="--w:${(row.count / total * 100).toFixed(2)}%;--c:${row.color}"
+              ></span>
+            </span>
+            <span class="hbar-value">
+              <strong>${num(row.count)}</strong>명 ·
+              ${(row.count / total * 100).toFixed(1)}%
+            </span>
+          </div>
+        `).join('')}
+      </div>
+
+      <div class="hbar-group">
+        <h4>증상 발생 장소</h4>
+
+        <div
+          class="hbar-stack-track"
+          role="img"
+          aria-label="전체 온열질환자 중 길가 ${(roadside / total * 100).toFixed(1)}퍼센트, 집 ${(home / total * 100).toFixed(1)}퍼센트, 그 외 장소 ${(other / total * 100).toFixed(1)}퍼센트"
+        >
+          <span
+            class="hbar-stack-segment"
+            style="--w:${roadside / total * 100}%;--c:${WARN}"
+          ></span>
+          <span
+            class="hbar-stack-segment"
+            style="--w:${home / total * 100}%;--c:${SUN}"
+          ></span>
+          <span
+            class="hbar-stack-segment"
+            style="--w:${other / total * 100}%;--c:${MUTE}"
+          ></span>
+        </div>
+
+        <div class="hbar-stack-axis" aria-hidden="true"><span>0%</span><span>50%</span><span>100%</span></div>
+        <div class="hbar-stack-legend">
+          <span><i style="--c:${WARN}"></i>길가 ${num(roadside)}명 · ${(roadside / total * 100).toFixed(1)}%</span>
+          <span><i style="--c:${SUN}"></i>집 ${num(home)}명 · ${(home / total * 100).toFixed(1)}%</span>
+          <span><i style="--c:${MUTE}"></i>그 외 장소 ${num(other)}명 · ${(other / total * 100).toFixed(1)}%</span>
+        </div>
+      </div>
+    </div>
+  `;
+
+  const ageFills = [...box.querySelectorAll('.hbar-fill')];
+
+  function apply(progress) {
+    const p = reduceMotion() ? 1 : clamp(progress);
+
+    ageFills.forEach(fill => {
+      fill.style.transform = `scaleX(${p})`;
     });
+
   }
-  apply(reduceMotion()?1:0);
-  return {update(p){apply(p);},resize(){}};
+
+  apply(reduceMotion() ? 1 : 0);
+
+  return {
+    update(progress) {
+      apply(progress);
+    },
+    resize() {},
+  };
 }
 
 function seeded(i, salt=0) { const v=Math.sin(i*127.1+salt*311.7)*43758.5453123;return v-Math.floor(v); }
